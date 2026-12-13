@@ -1,0 +1,73 @@
+62c682427fbaf7264803bb494e1d1338eeb17868|62c6824|feat(phase2): initial project setup with Chakra UI (Django + React)
+b8f71505ee4c73ea55fa24281a2bf58ce030b7a5|b8f7150|feat(ui): toaster notifications + wallet signature verification
+65915ee0b60df0e375fadb7936bfe392044d64d2|65915ee|feat(phase4): users app + payments API + wallet integration
+52bb6640c44f555a07a5907878b2a668c140338c|52bb664|feat(phase5): add dashboard/home page with Chakra UI theme system
+63811fe4a26726fc0154bf038a9925ad986beac0|63811fe|feat(payments): complete customer-side payment integration (Phase 3)
+552b300d1709dcd66582b7060edc8eee913f6cb7|552b300|feat(ui): add Footer component to app layout
+68dac351ed4f3ed469413441c89b86c8b876c95a|68dac35|feat(wallet): integrate wallet registration form in payment flow
+01de532c9c52af149c25a46cebc6a0b1718ddc6e|01de532|chore(prep): pre-restructure cleanup of WalletContext and hooks
+d6257893cd2645a4acd5b258ec48bde92099edcd|d625789|refactor: reorganize folder structure + add auth/registration guards
+6b1b91739bd8484a48060fc7a70c9eefad4f96f8|6b1b917|refactor: split App.tsx into User/Company + add company admin login
+de7e7c58bcf34795e3ad8571fe5c0fa6205e11cd|de7e7c5|feat(company): company auth + complete product CRUD operations
+e2906e0a812432986f7afaef5cb80b0b847c52a4|e2906e0|feat(company): NavCompany, ProductForm dialog and product pagination
+19c0d028dc7242444136bef1b9af5ac10e32c1aa|19c0d02|feat(ui): improve login pages and apply theme styles
+45b6a2c8dd43cad853cd4254740c3edf43721f20|45b6a2c|feat(cart): implement shopping cart with context and sync hooks
+b31c700d9a49536078e48ab3017661c7a2e7503e|b31c700|feat(ui): update navbars + empty cart on payment execution
+59486a1e3f3a6238e42245083755f7e8c1e95aa2|59486a1|fix(cart): clear cart after successful payment and fix Payment render
+1174aba7111f96e2962abd291b4842295f6f805f|1174aba|feat(payments): add purchase_summary field to Transaction model
+da4d07ffbad209c57ee779cdccbbd6e2c72e07b9|da4d07f|feat(backend): reorganize settings.py and integrate CoinGecko service
+51afb6be0b94554ceb951cf7ab8496f28a3a6776|51afb6b|refactor(auth): split auth into user/company with separate axios instances
+405237e80a18dfcd1dddeabc08cbd4a3de47658c|405237e|feat(auth): enhance user security with signature verification
+195931199821cad698dd4fedf22635d18382d420|1959311|refactor: split frontend into separate User and Company apps
+b2f45386208ecd1a7400d006b2d7f4fc94d24e49|b2f4538|feat(user): finish user part of the application
+b91aa214f286e46d45881bbd8ebedad334bdc5c3|b91aa21|chore(backend): clean up code and minor fixes
+a81f25fbdbc5b729d58d309dd85d1b64f6cdab69|a81f25f|feat(backend): extend payments API with additional endpoints
+e36b72babbe95566bb8e3e0780094962526e58de|e36b72b|feat(backend): add new API endpoints and serializers
+be5fa7632c30f67db870a1d74eed33bfe68466c4|be5fa76|chore(backend): refactor settings and API endpoints
+c9e558a6da2fcef28f94a5dd10dd5072bd9e8f7b|c9e558a|chore(backend): update dependencies and configuration
+8a319eacad64414c50b77ff83c4d4c4854b688fd|8a319ea|chore(backend): minor settings and URL configuration tweaks
+bc1f6b002259a8fb618317f7731c41e81bb79dd3|bc1f6b0|feat(user): complete user profile and wallet management
+1d0b22a4dcc843aedd7068f952636b464c81f7bd|1d0b22a|chore(deploy): prepare DigitalOcean droplet deployment configuration
+df27556a6c687bf4aaf715c797f9c48fef9860fb|df27556|feat(backend): initial Django app creation (accounts, users)
+d7f7d47350c8c4183326410ab3b58375199ac3fd|d7f7d47|chore(backend): configure Django project structure and apps
+e032755ec84e1f2c17c486faf3697f740b7fdc2d|e032755|feat(backend): initial Django REST framework setup with auth endpoints
+9a37ddd8ed599992a98601f7cc42f49f63844840|9a37ddd|feat(auth): add JWT authentication endpoints
+83c44ee6d6bcdb25d90369652d937b2f6b19a062|83c44ee|feat(payments): add user portfolio endpoints
+aa335953296b47082c7764142adee5b5f61669ee|aa33595|feat(payments): implement transaction history API endpoints
+adf053368b68407011e60daa31106d7e52db2b71|adf0533|feat(backend): add crypto price API integration via CoinGecko
+734da54b3f36d8bbafe552268eb90f7f3b06c209|734da54|feat(backend): configure Web3 integration REST endpoints
+9f53b9973bb01891d8cfb11a62306d2aefad0e9c|9f53b99|feat(web3): implement basic wallet connection flow
+fb7b0cfe161bd01d336b71e3b94bbb88b8ff7ca8|fb7b0cf|feat(web3): add wallet connection helper utilities
+34b838ac9c9a979b3c592ace03307f476930b5f1|34b838a|feat(web3): integrate Web3Provider service for wallet operations
+1702a52332c6c12754b41ce283fa7a660f7b250a|1702a52|fix(web3): resolve Web3Provider service connection error
+692f7c4eaf9f754104c69fddd57e62ed88d2bcba|692f7c4|feat(auth): improve JWT token handling and refresh logic
+06f1a8322dc106be51b06aaf384f7146e6df244e|06f1a83|fix(auth): resolve refresh_token issue for company admin users
+44243b521cf98a6d5c27eb1dcfe0058e68a1ccf6|44243b5|docs: create comprehensive project README.md
+7cf11f2eebc1e5b921a4b2cb5db03f87cad7824a|7cf11f2|feat(model): add category field to Product model with frontend filter
+8b7ed64da9b62bf37b0d4871ffbbf614c8accbb6|8b7ed64|feat(products): add product image upload, display and management UI
+0e3db7fef95ddf0bfe37fa87446cabe9efe9ea32|0e3db7f|refactor(payments): clean up payment flow, remove deprecated components
+692c2f23abf11a0c6c5f9615a4b7100c95a76f01|692c2f2|feat(payments): add 'confirming' transaction status with database migrations
+b168506578481656378dee52f23cf09db1cdc766|b168506|feat: complete MVP - cart removal, payment flow and product management
+f0e36eafb62990d338ffc888a40ffed2cd2b5577|f0e36ea|feat(deploy): dockerize full application stack (backend + frontend + nginx)
+8706866eddc82c183eb7ac6a301589e6858b5105|8706866|feat(docker): production-ready docker-compose with nginx reverse proxy
+b55d191cb2b1345eba0992cfcbbc4309970b075b|b55d191|refactor(env): consolidate env files and simplify docker configuration
+91ceea5b20abb413f611af38743772f7da9e350b|91ceea5|chore(docker-compose): add missing configuration to docker-compose.yml
+a9c3a74eb8a18ed97dee6010367a18727ab4100f|a9c3a74|chore(dockerfile): adjust frontend Dockerfile build args
+b882693fa6f7b6c04e266b6435c3eab19b7dcab3|b882693|fix(dockerfile): correct frontend Dockerfile configuration
+37d167e2cfe57e56f191222de21f5858d0967e5b|37d167e|chore(dockerfile): update backend Dockerfile and requirements.txt
+ac2c5e9c3a76de19d82b538b2d7cf930072208f7|ac2c5e9|fix(dockerfile): correct frontend Dockerfile COPY path
+019c5d5ca1d3b9199c80c6924116fb9d0d5dfc2b|019c5d5|chore(frontend): remove unnecessary line from tsconfig.app.json
+4f9716c466f1092586c58fcbf65e75d182ce6d02|4f9716c|chore(dockerfile): add missing line to frontend Dockerfile
+f56a34278b499a1710208e1ec3623479dfd84be3|f56a342|fix(dockerfile): correct backend Dockerfile command
+dc8f6b7681ce7887a16d7345f5e5885ddc459d65|dc8f6b7|chore(docker-compose): fix path and configuration in docker-compose.yml
+c8cf537e1e2a737c3d2f0f7f0c2eaa11550834b6|c8cf537|chore(docker): restructure Docker files into docker/ subdirectory and reorganize paths
+d5419b20b565e423e6b04faf1399ad99a6f8fb63|d5419b2|chore(docker): refactor docker-compose.yml and update backend Dockerfile
+807da38e8c1fee1de56fc918afec839b8a7440d6|807da38|chore(docker): add missing configuration lines to docker-compose.yml
+e1e0e191cd267ab5e82091f838e6bb279513c9b9|e1e0e19|chore(docker): simplify docker-compose service definitions
+31fdbfc801b7ae39fdad14598158cfdb9a81f8d5|31fdbfc|chore(docker): optimize frontend Dockerfile build steps
+f78b47aa39cc714bfccb34a0f33c295c7097d28e|f78b47a|feat(settings): add HTTPS/SSL config for production deployment behind reverse proxy
+71acf6cb9180fddb9bc9f144815af727e88b1a8c|71acf6c|feat(serializers): add image URL SerializerMethodField to ProductSerializer
+05a28525736844f34d74a42f4e209e35b486e6bc|05a2852|refactor(serializers): remove unused image field from ProductSerializer
+134ebcc8cbff67583d91ab4d1c9c74e94b7c1c8c|134ebcc|chore(scripts): add installation and execution script for WSL with git verification
+bcae0c80a6145a23c9a8af1e3c082539d940e776|bcae0c8|feat(script): add script to rewrite all commits with Conventional Commits
+9f358067218bf453eeecd919d73f0236da35018c|9f35806|update
