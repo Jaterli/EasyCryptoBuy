@@ -2,6 +2,11 @@
 venv/
 env/
 backend/env/
+backend/env-*/
+
+# Bytecode de Python
+__pycache__/
+*.pyc
 
 # Logs
 logs
