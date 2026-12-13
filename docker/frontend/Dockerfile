@@ -6,7 +6,13 @@ WORKDIR /app
 
 # Copiar archivos de configuración y dependencias
 COPY frontend/package.json frontend/yarn.lock* ./
-RUN yarn install --frozen-lockfile
+# - network-timeout: yarn corta las descargas a los 30 s por defecto y paquetes
+#   grandes como viem no llegan a tiempo en un droplet pequeño (ESOCKETTIMEDOUT).
+# - network-concurrency: menos descargas en paralelo, más estables.
+# - cache mount: la caché de yarn se conserva entre builds, así un reintento
+#   no vuelve a descargarlo todo.
+RUN --mount=type=cache,target=/usr/local/share/.cache/yarn \
+    yarn install --frozen-lockfile --network-timeout 600000 --network-concurrency 4
 
 # Copiar el código fuente y compilar
 COPY frontend/ .
