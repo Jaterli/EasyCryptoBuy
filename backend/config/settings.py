@@ -79,7 +79,8 @@ SECURE_SSL_REDIRECT = False  # El reverse proxy maneja la redirección
 STATIC_URL = '/static/'
 STATIC_ROOT = '/app/staticfiles'
 MEDIA_URL = '/media/'
-MEDIA_ROOT = '/app/media'
+# En Docker los ficheros viven en /app/media; en local, en backend/media
+MEDIA_ROOT = '/app/media' if ENVIRONMENT == "production" else BASE_DIR / 'media'
 
 # ========== REST FRAMEWORK ==========
 REST_FRAMEWORK = {
