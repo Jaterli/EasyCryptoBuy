@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Outlet, Route, Routes } from "react-router-dom";
 import { Box, Container, Flex } from "@chakra-ui/react";
 import { Toaster } from "@/shared/components/ui/toaster";
 import { Navbar } from "@/features/user/components/NavbarUser";
@@ -17,17 +17,29 @@ import { CartSummaryPage } from "@/features/user/pages/CartSummaryPage";
 import ProfilePage from "@/features/user/pages/ProfilePage";
 import { AuthDialogProvider } from "@/features/user/context/AuthDialogContext";
 import { RequireAuthentication } from "@/features/user/guards/RequireAuthentication";
+import LandingPage from "@/features/landing/LandingPage";
+
+// Layout de la tienda: barra de navegación, contenido y pie
+const StoreLayout = () => (
+  <Flex direction="column" minH="100vh">
+    <Navbar />
+    <Box as="main" flex="1" pt={{ base: 4, md: 8 }} pb={{ base: 10, md: 16 }}>
+      <Container px={{ base: 0, md: 4, lg: 8 }} maxW="7xl">
+        <Outlet />
+      </Container>
+    </Box>
+    <Footer />
+  </Flex>
+);
 
 export const AppUser = () => {
   return (
     <WalletProvider>
       <CartProvider>
         <AuthDialogProvider> 
-        <Flex direction="column" minH="100vh">
-        <Navbar />
-        <Box as="main" flex="1" pt={{ base: 4, md: 8 }} pb={{ base: 10, md: 16 }}>
-          <Container px={{ base: 0, md: 4, lg: 8 }} maxW="7xl">
             <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route element={<StoreLayout />}>
               <Route path="/dashboard" element={<Home />} />
               <Route path="/products-catalog" element={<ProductCatalogPage />} />
               <Route path="/cart-summary" element={<CartSummaryPage />} />
@@ -35,13 +47,9 @@ export const AppUser = () => {
               <Route path="/payment" element={<RequireWallet><RequireRegistration><Payment /></RequireRegistration></RequireWallet>} />
               <Route path="/register-wallet" element={<RequireWallet><RegisterWalletPage /></RequireWallet>} />
               <Route path="/profile" element={<RequireWallet><RequireRegistration><RequireAuthentication><ProfilePage /></RequireAuthentication></RequireRegistration></RequireWallet>} />
-              <Route path="/" element={<Home />} />                            
-              <Route path="*" element={<NotFoundPage />} />              
+              <Route path="*" element={<NotFoundPage />} />
+              </Route>
             </Routes>
-          </Container>
-        </Box>
-        <Footer />
-        </Flex>
         <Toaster />
         </AuthDialogProvider>
         </CartProvider> 
