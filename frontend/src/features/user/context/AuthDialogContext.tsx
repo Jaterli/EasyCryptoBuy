@@ -61,7 +61,7 @@ export const AuthDialogProvider = ({ children }: { children: React.ReactNode }) 
               <Button variant="outline" onClick={handleCancel}>
                 Cancelar
               </Button>
-              <Button colorPalette="blue" onClick={handleConfirm} loading={loading}>
+              <Button colorPalette="brand" onClick={handleConfirm} loading={loading}>
                 Firmar y continuar
               </Button>
             </Dialog.Footer>

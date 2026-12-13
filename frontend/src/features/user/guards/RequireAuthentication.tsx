@@ -88,7 +88,7 @@ export const RequireAuthentication = ({ children }: RequireAuthProps) => {
             Necesitas firmar con tu wallet para acceder a esta sección.
           </Text>
           <Button 
-            colorScheme="blue" 
+            colorPalette="brand" 
             onClick={handleSign}
             loading={checking}
           >

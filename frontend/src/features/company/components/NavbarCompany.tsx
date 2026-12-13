@@ -22,6 +22,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { ColorModeButton } from "@/shared/components/ui/color-mode";
 import { useCompanyAuth } from "@/shared/context/CompanyAuthContext";
 import { FaBars } from "react-icons/fa";
+import { Logo } from "@/shared/components/Logo";
 
 export function NavbarCompany() {
     const { logout, username } = useCompanyAuth();
@@ -38,8 +39,10 @@ export function NavbarCompany() {
         <NavLink to={to}>
             {({ isActive }) => (
                 <Button
-                    variant={isActive ? "solid" : "outline"}
-                    mx={isMobile ? 0 : 2}
+                    variant="ghost"
+                    aria-current={isActive ? "page" : undefined}
+                    mx={isMobile ? 0 : 0.5}
+                    justifyContent={isMobile ? "flex-start" : "center"}
                     width={isMobile ? "full" : "auto"}
                     onClick={isMobile ? onClose : undefined}
                 >
@@ -67,7 +70,7 @@ export function NavbarCompany() {
         <Menu.Root>
             <Menu.Trigger asChild>
                 <HStack 
-                    spaceX={2} 
+                    gap={2} 
                     borderRadius="full" 
                     bg="bg.subtle"
                     cursor="pointer"
@@ -105,16 +108,16 @@ export function NavbarCompany() {
     return (
         <Box 
             as="nav" 
-            px={6} 
-            py={4} 
-            boxShadow="md"
+            px={{ base: 4, md: 8 }} 
+            py={3} 
+            position="sticky"
+            top={0}
+            zIndex="10"
         >
-            <Flex align="center">
-                <Box fontSize="xl" fontWeight="bold">
-                    <NavLink to={username ? "/company/" : "/company/"}>
-                        EasyCryptoBuy Admin
-                    </NavLink>
-                </Box>
+            <Flex align="center" maxW="7xl" mx="auto">
+                <NavLink to="/company/" aria-label="EasyCryptoBuy, panel de empresa">
+                    <Logo suffix="Empresa" />
+                </NavLink>
                 
                 <Spacer />
                 
@@ -147,15 +150,15 @@ export function NavbarCompany() {
                             <Portal>
                                 <Drawer.Backdrop />
                                 <Drawer.Positioner>
-                                    <DrawerContent bg={{ _dark: "blue.900", base: "blue.100" }}>
+                                    <DrawerContent bg="bg.panel">
                                         <Drawer.Header>
-                                        <Drawer.Title fontSize={"xs"}>EasyCryptoBuy Admin</Drawer.Title>
+                                        <Drawer.Title><Logo suffix="Empresa" /></Drawer.Title>
                                         </Drawer.Header>
 
                                         <DrawerBody>
                                             <VStack
-                                                separator={<StackSeparator borderColor="gray.200" />}
-                                                spaceY={4}
+                                                separator={<StackSeparator borderColor="var(--separator)" />}
+                                                gap={3}
                                                 align="stretch"
                                             >
                                                 {username && (

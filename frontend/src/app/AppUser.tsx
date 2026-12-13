@@ -1,5 +1,5 @@
 import { Route, Routes } from "react-router-dom";
-import { Box, Container, useBreakpointValue } from "@chakra-ui/react";
+import { Box, Container, Flex } from "@chakra-ui/react";
 import { Toaster } from "@/shared/components/ui/toaster";
 import { Navbar } from "@/features/user/components/NavbarUser";
 import { WalletProvider } from "@/features/user/context/WalletProvider";
@@ -19,14 +19,14 @@ import { AuthDialogProvider } from "@/features/user/context/AuthDialogContext";
 import { RequireAuthentication } from "@/features/user/guards/RequireAuthentication";
 
 export const AppUser = () => {
-  const minHeight = useBreakpointValue({ base: "100vh", md: "auto" });
   return (
     <WalletProvider>
       <CartProvider>
         <AuthDialogProvider> 
+        <Flex direction="column" minH="100vh">
         <Navbar />
-        <Box minH={minHeight} pt={{ base: 4, md: 10 }} pb={"100px"}>
-          <Container px={{ base: 0, md: 4, lg: 8 }} maxW={{ base: "100%", md: "container.md", lg: "container.lg", xl: "container.xl" }}>
+        <Box as="main" flex="1" pt={{ base: 4, md: 8 }} pb={{ base: 10, md: 16 }}>
+          <Container px={{ base: 0, md: 4, lg: 8 }} maxW="7xl">
             <Routes>
               <Route path="/dashboard" element={<Home />} />
               <Route path="/products-catalog" element={<ProductCatalogPage />} />
@@ -41,6 +41,7 @@ export const AppUser = () => {
           </Container>
         </Box>
         <Footer />
+        </Flex>
         <Toaster />
         </AuthDialogProvider>
         </CartProvider> 

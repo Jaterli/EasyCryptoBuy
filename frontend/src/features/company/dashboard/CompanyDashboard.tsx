@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Box, Flex, Spinner, Center, Alert } from '@chakra-ui/react';
+import { Box, Flex, Spinner, Center, Alert, Heading, Text } from '@chakra-ui/react';
 import { KpiCards } from './KpiCards';
 import { TransactionChart } from './TransactionChart';
 import { TopProducts } from './TopProducts';
@@ -29,7 +29,7 @@ export function CompanyDashboard() {
   if (loading) {
     return (
       <Center minH="300px">
-        <Spinner size="lg" />
+        <Spinner size="lg" color="brand.solid" />
       </Center>
     );
   }
@@ -49,6 +49,10 @@ export function CompanyDashboard() {
 
   return (
     <Box p={{ base: 3, md: 5 }}>
+      <Box mb={6}>
+        <Heading as="h1" fontSize={{ base: "2xl", md: "3xl" }} mb={1}>Panel de la tienda</Heading>
+        <Text color="fg.muted">Ventas, clientes e inventario de un vistazo.</Text>
+      </Box>
       <KpiCards 
         totalRevenue={dashboardData.total_revenue}
         activeUsers={dashboardData.active_users}
@@ -58,11 +62,11 @@ export function CompanyDashboard() {
       
       <TransactionChart data={dashboardData.transaction_trend} />
       
-      <Flex gap={4} mt={4}>
-        <Box flex={2}>
+      <Flex gap={4} mt={4} direction={{ base: "column", lg: "row" }}>
+        <Box flex={2} minW={0}>
           <TopProducts products={dashboardData.top_products} />
         </Box>
-        <Box flex={3}>
+        <Box flex={3} minW={0}>
           <RecentTransactions transactions={dashboardData.recent_transactions} />
         </Box>
       </Flex>

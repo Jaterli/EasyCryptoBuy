@@ -1,5 +1,6 @@
-// components/ProductCard.tsx (actualizado)
-import { Card, Button, Text, Image, Flex, Badge } from "@chakra-ui/react";
+// components/ProductCard.tsx
+import { Card, Button, Text, Image, Flex, Badge, Box, HStack, IconButton } from "@chakra-ui/react";
+import { FaBoxOpen, FaCartPlus, FaMinus, FaPlus, FaTrashAlt } from "react-icons/fa";
 import { useCart } from "../context/CartContext";
 import { Product } from "@/shared/types/types";
 
@@ -7,6 +8,19 @@ interface ProductCardProps {
   product: Product;
   variant?: 'catalog' | 'summary';
 }
+
+const formatUSD = (value: number) =>
+  new Intl.NumberFormat("es-ES", { style: "currency", currency: "USD" }).format(value);
+
+const ProductImage = ({ product, height }: { product: Product; height: string }) =>
+  product.image ? (
+    <Image src={product.image} alt={product.name} h={height} w="100%" objectFit="cover" />
+  ) : (
+    <Flex h={height} w="100%" align="center" justify="center" bg="bg.subtle" color="fg.muted" direction="column" gap={2}>
+      <FaBoxOpen size={32} aria-hidden="true" />
+      <Text fontSize="xs">Sin imagen</Text>
+    </Flex>
+  );
 
 export const ProductCard = ({ product, variant = 'catalog' }: ProductCardProps) => {
   const { cart, addToCart, removeFromCart, updateQuantity } = useCart();
@@ -28,70 +42,58 @@ export const ProductCard = ({ product, variant = 'catalog' }: ProductCardProps) 
 
   if (variant === 'summary') {
     return (
-      <Card.Root variant="elevated" overflow="hidden" h="100%">
-        <Image
-          src={product.image || "https://placehold.co/300x200?text=Sin+Imagen"}
-          alt={product.name}
-          h="200px"
-          w="100%"
-          objectFit="cover"
-        />
-        
-        <Card.Body gap={2}>
-          <Card.Title fontSize="lg">{product.name}</Card.Title>
-          <Card.Description fontSize="sm" lineClamp={2}>
-            {product.description || "Sin descripción"}
-          </Card.Description>
-          
-          <Flex justify="space-between" align="center" mt={2}>
-            <Text fontWeight="bold" fontSize="sm">Precio:</Text>
-            <Text fontSize="sm">${product.amount_usd} USD</Text>
-          </Flex>
-          
+      <Card.Root overflow="hidden" h="100%">
+        <ProductImage product={product} height="160px" />
+
+        <Card.Body gap={3} p={5}>
+          <Box>
+            <Card.Title fontSize="md" lineClamp={1}>{product.name}</Card.Title>
+            <Text fontSize="sm" color="fg.muted">{formatUSD(product.amount_usd)} / ud.</Text>
+          </Box>
+
           <Flex justify="space-between" align="center">
-            <Text fontWeight="bold" fontSize="sm">Cantidad:</Text>
-            <Flex align="center" gap={2}>
-              <Button
-                size="xs"
-                variant="outline"
+            <HStack gap={1} borderWidth="1px" borderColor="var(--card-border-color)" borderRadius="lg" p={1}>
+              <IconButton
+                aria-label="Quitar una unidad"
+                size="sm"
+                variant="ghost"
                 onClick={() => handleUpdateQuantity(currentQty - 1)}
                 disabled={currentQty <= 1}
               >
-                -
-              </Button>
-              <Text minW="30px" textAlign="center">{currentQty}</Text>
-              <Button
-                size="xs"
-                variant="outline"
+                <FaMinus />
+              </IconButton>
+              <Text minW="28px" textAlign="center" fontWeight="600" aria-live="polite">{currentQty}</Text>
+              <IconButton
+                aria-label="Añadir una unidad"
+                size="sm"
+                variant="ghost"
                 onClick={() => handleUpdateQuantity(currentQty + 1)}
                 disabled={currentQty >= product.stock_quantity}
               >
-                +
-              </Button>
-            </Flex>
-          </Flex>
-          
-          <Flex justify="space-between" align="center" pt={2}>
-            <Text fontWeight="bold" fontSize="md" color="green.600">Subtotal:</Text>
-            <Text fontWeight="bold" fontSize="md" color="green.600">
-              ${(product.amount_usd * currentQty).toFixed(2)} USD
+                <FaPlus />
+              </IconButton>
+            </HStack>
+            <Text fontWeight="700" fontSize="lg" fontFamily="heading">
+              {formatUSD(product.amount_usd * currentQty)}
             </Text>
           </Flex>
-          
-          <Badge colorScheme={available < 3 ? "orange" : "gray"} fontSize="xs">
-            Stock disponible: {available}
-          </Badge>
+
+          {available < 3 && (
+            <Badge colorPalette="orange" variant="subtle" alignSelf="flex-start">
+              {available === 0 ? "No quedan más unidades" : `Solo quedan ${available}`}
+            </Badge>
+          )}
         </Card.Body>
-        
-        <Card.Footer borderTopWidth="1px">
-          <Button 
-            w="full" 
-            size="sm" 
-            colorScheme="red"
-            variant="solid"
+
+        <Card.Footer px={5} pb={5} pt={0}>
+          <Button
+            w="full"
+            size="sm"
+            colorPalette="red"
+            variant="ghost"
             onClick={() => removeFromCart(product.id)}
           >
-            Eliminar
+            <FaTrashAlt /> Eliminar
           </Button>
         </Card.Footer>
       </Card.Root>
@@ -100,32 +102,45 @@ export const ProductCard = ({ product, variant = 'catalog' }: ProductCardProps) 
 
   // Variante catálogo
   return (
-    <Card.Root variant="elevated" overflow="hidden" h="100%">
-      <Image
-        src={product.image || "https://placehold.co/300x200?text=Sin+Imagen"}
-        alt={product.name}
-        h="200px"
-        w="100%"
-        objectFit="cover"
-      />
-      
-      <Card.Body gap="2">
-        <Card.Title>{product.name}</Card.Title>
-        <Card.Description lineClamp={2}>{product.description}</Card.Description>
-        <Text fontSize="2xl" fontWeight="bold" mt="2">
-          ${product.amount_usd} USD
-        </Text>
-        <Text color="gray.500" fontSize="sm">Stock disponible: {available}</Text>
+    <Card.Root
+      overflow="hidden"
+      h="100%"
+      transition="transform 0.2s, border-color 0.2s"
+      _hover={{ transform: "translateY(-2px)", borderColor: "var(--accent-color) !important" }}
+    >
+      <Box position="relative">
+        <ProductImage product={product} height="200px" />
+        {product.category && (
+          <Badge position="absolute" top={3} left={3} variant="solid" colorPalette="gray" borderRadius="full" px={2.5}>
+            {product.category}
+          </Badge>
+        )}
+      </Box>
+
+      <Card.Body gap={2} p={5}>
+        <Card.Title fontSize="md" lineClamp={1}>{product.name}</Card.Title>
+        <Card.Description lineClamp={2} color="fg.muted" minH="2.8em">
+          {product.description || "Sin descripción"}
+        </Card.Description>
+        <Flex justify="space-between" align="baseline" mt={2}>
+          <Text fontSize="2xl" fontWeight="700" fontFamily="heading">
+            {formatUSD(product.amount_usd)}
+          </Text>
+          <Text fontSize="xs" color={available <= 0 ? "var(--error-color)" : available < 3 ? "orange.fg" : "fg.muted"}>
+            {available <= 0 ? "Agotado" : `${available} en stock`}
+          </Text>
+        </Flex>
       </Card.Body>
-      
-      <Card.Footer>
-        <Button 
+
+      <Card.Footer px={5} pb={5} pt={0}>
+        <Button
           w="full"
-          colorScheme="green" 
           onClick={handleAddToCart}
           disabled={available <= 0}
+          variant={currentQty > 0 ? "outline" : "solid"}
         >
-          Agregar al carrito {currentQty > 0 && `(${currentQty})`}
+          <FaCartPlus />
+          {currentQty > 0 ? `Añadir otro (${currentQty} en el carrito)` : "Añadir al carrito"}
         </Button>
       </Card.Footer>
     </Card.Root>

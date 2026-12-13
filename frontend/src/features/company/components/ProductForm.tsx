@@ -180,7 +180,7 @@ export const ProductForm: React.FC<Props> = ({ initialData, onSubmit, onCancel }
         </Flex>
         
         <Stack direction="row" spaceX={4} mt={4}>
-          <Button colorPalette="blue" onClick={handleSubmit}>
+          <Button colorPalette="brand" onClick={handleSubmit}>
             {initialData ? "Actualizar" : "Guardar"}
           </Button>
           <Button onClick={onCancel}>Cancelar</Button>

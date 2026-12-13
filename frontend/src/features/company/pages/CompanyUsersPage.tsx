@@ -71,7 +71,7 @@ export const CompanyUsersPage: React.FC = () => {
 
       {isLoading ? (
         <Center py={10}>
-          <Spinner size="xl" color="blue.500" />
+          <Spinner size="xl" color="brand.fg" />
         </Center>
       ) : error ? (
         <Alert.Root status="error" mb={4}>

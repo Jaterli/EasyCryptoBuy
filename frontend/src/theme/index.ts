@@ -3,56 +3,127 @@ import { defaultSystem } from "@chakra-ui/react";
 
 const customTheme = defineConfig({
   cssVarsPrefix: "ui",
+  theme: {
+    tokens: {
+      fonts: {
+        heading: { value: "'Space Grotesk', Inter, system-ui, sans-serif" },
+        body: { value: "Inter, system-ui, sans-serif" },
+        mono: { value: "'JetBrains Mono', ui-monospace, monospace" },
+      },
+      colors: {
+        // Paleta de marca: índigo, la misma de la landing page
+        brand: {
+          50: { value: "#EEF2FF" },
+          100: { value: "#E0E7FF" },
+          200: { value: "#C7D2FE" },
+          300: { value: "#A5B4FC" },
+          400: { value: "#818CF8" },
+          500: { value: "#6366F1" },
+          600: { value: "#4F46E5" },
+          700: { value: "#4338CA" },
+          800: { value: "#3730A3" },
+          900: { value: "#312E81" },
+          950: { value: "#1E1B4B" },
+        },
+        ink: {
+          900: { value: "#0B1020" },
+          850: { value: "#0E1428" },
+          800: { value: "#121A30" },
+          700: { value: "#1E2640" },
+          600: { value: "#26304F" },
+        },
+      },
+    },
+    semanticTokens: {
+      colors: {
+        // colorPalette="brand"
+        brand: {
+          solid: { value: { base: "{colors.brand.600}", _dark: "{colors.brand.400}" } },
+          contrast: { value: { base: "white", _dark: "{colors.ink.900}" } },
+          fg: { value: { base: "{colors.brand.700}", _dark: "{colors.brand.300}" } },
+          muted: { value: { base: "{colors.brand.100}", _dark: "{colors.brand.900}" } },
+          subtle: { value: { base: "{colors.brand.50}", _dark: "#1A2346" } },
+          emphasized: { value: { base: "{colors.brand.200}", _dark: "{colors.brand.800}" } },
+          focusRing: { value: { base: "{colors.brand.500}", _dark: "{colors.brand.400}" } },
+        },
+        // Superficies de Chakra (menús, diálogos, inputs) alineadas con el tema
+        bg: {
+          DEFAULT: { value: { base: "#F7F8FC", _dark: "{colors.ink.900}" } },
+          panel: { value: { base: "white", _dark: "{colors.ink.800}" } },
+          subtle: { value: { base: "#F1F3FA", _dark: "{colors.ink.850}" } },
+          muted: { value: { base: "#E8EBF5", _dark: "{colors.ink.700}" } },
+        },
+        fg: {
+          DEFAULT: { value: { base: "#141A2E", _dark: "#E2E8F0" } },
+          muted: { value: { base: "#55607A", _dark: "#94A3B8" } },
+        },
+        border: {
+          DEFAULT: { value: { base: "#E2E6F0", _dark: "{colors.ink.700}" } },
+          muted: { value: { base: "#EBEEF5", _dark: "#1A2138" } },
+        },
+      },
+    },
+  },
   globalCss: {
+    "html": {
+      colorPalette: "brand",
+    },
     ":root, :host": {
-      // Tema claro - Paleta azul/índigo refinada
-      "--bg-color": "#ffffff",
-      "--bg-color-secondary": "var(--ui-colors-blue-300)",
-      "--text-color": "#1a202c",
-      "--border-color": "#a0aec0",
-      "--hover-border-color": "#718096",
-      "--focus-border-color": "#5a67d8",
-      "--focus-shadow-color": "rgba(90, 103, 216, 0.2)",
-      "--error-color": "#e53e3e",
-      "--button-bg-color": "var(--ui-colors-blue-300)",
-      "--button-hover-bg-color": "var(--ui-colors-blue-200)",
-      "--separator": "#e2e8f0",
-      "--card-bg-color": "#ebf4ff",
-      "--card-border-color": "var(--ui-colors-blue-200)",      
-      "--accent-color": "#6366f1",
-      "--success-color": "#38a169",
-      "--nav-bg-color": "var(--ui-colors-blue-100)"
+      // Tema claro
+      "--bg-color": "#F7F8FC",
+      "--bg-color-secondary": "#EEF2FF",
+      "--text-color": "#141A2E",
+      "--border-color": "#CBD2E1",
+      "--hover-border-color": "#94A0B8",
+      "--focus-border-color": "#6366F1",
+      "--focus-shadow-color": "rgba(99, 102, 241, 0.2)",
+      "--error-color": "#DC2626",
+      "--button-bg-color": "transparent",
+      "--button-hover-bg-color": "#EEF2FF",
+      "--separator": "#E2E6F0",
+      "--card-bg-color": "#FFFFFF",
+      "--card-border-color": "#E2E6F0",
+      "--accent-color": "#4F46E5",
+      "--success-color": "#15803D",
+      "--nav-bg-color": "rgba(255, 255, 255, 0.85)"
     },
     ".dark": {
-      // Tema oscuro - Tonos más profundos
-      "--bg-color": "#121826",
-      "--bg-color-secondary": "var(--ui-colors-blue-700)",
-      "--text-color": "#f8fafc",
-      "--border-color": "rgb(169, 169, 169)",
-      "--hover-border-color": "#64748b",
-      "--focus-border-color": "#818cf8",
+      // Tema oscuro: azul tinta
+      "--bg-color": "#0B1020",
+      "--bg-color-secondary": "#121A30",
+      "--text-color": "#E2E8F0",
+      "--border-color": "#334166",
+      "--hover-border-color": "#4B5A85",
+      "--focus-border-color": "#818CF8",
       "--focus-shadow-color": "rgba(129, 140, 248, 0.3)",
-      "--error-color": "#f87171",
-      "--button-bg-color": "var(--ui-colors-blue-700)",
-      "--button-hover-bg-color": "var(--ui-colors-blue-800)",
-      "--separator": "#334155",
-      "--card-bg-color": "#111111",
-      "--card-border-color": "var(--ui-colors-blue-800)",      
-      "--accent-color": "#818cf8",
-      "--success-color": "#34d399",
-      "--nav-bg-color": "var(--ui-colors-blue-900)"
+      "--error-color": "#F87171",
+      "--button-bg-color": "transparent",
+      "--button-hover-bg-color": "#1A2346",
+      "--separator": "#1E2640",
+      "--card-bg-color": "#121A30",
+      "--card-border-color": "#222B47",
+      "--accent-color": "#818CF8",
+      "--success-color": "#34D399",
+      "--nav-bg-color": "rgba(11, 16, 32, 0.85)"
     },
     "body": {
       bg: "var(--bg-color)",
       color: "var(--text-color)",
+      fontFamily: "body",
       transition: "background-color 0.3s ease"
+    },
+    ".chakra-heading": {
+      fontFamily: "heading",
+      letterSpacing: "-0.01em",
     },
     "h1.chakra-heading": {
       color: "var(--text-color)",
       fontSize: "3xl"
     },
     "nav":{
-      bgColor: "var(--nav-bg-color)"
+      bgColor: "var(--nav-bg-color)",
+      backdropFilter: "blur(10px)",
+      borderBottom: "1px solid var(--separator)",
     },
     ".separator": {
       borderColor: "var(--separator)",
@@ -184,7 +255,8 @@ const customTheme = defineConfig({
     },
       "a.active button.chakra-button": {
         bgColor: "var(--button-hover-bg-color)",
-        boxShadow: "inset 0 2px 4px rgba(0, 0, 0, 0.5)"
+        color: "var(--accent-color)",
+        fontWeight: "600"
     },    
 
     // ".card": {
@@ -208,10 +280,11 @@ const customTheme = defineConfig({
       borderWidth: "1px",
       borderStyle: "solid",
       bg: "var(--card-bg-color) !important",
-      boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
+      borderRadius: "16px",
+      boxShadow: "0 1px 2px rgba(20, 26, 46, 0.04), 0 4px 16px rgba(20, 26, 46, 0.04)",
       _dark: {
-        boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
-      },    
+        boxShadow: "0 1px 2px rgba(0,0,0,0.3)"
+      },
     }
   }
 });

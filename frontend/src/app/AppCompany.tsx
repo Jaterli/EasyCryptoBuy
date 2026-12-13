@@ -1,5 +1,5 @@
 import { Routes, Route } from "react-router-dom";
-import { Container, Box, useBreakpointValue } from "@chakra-ui/react";
+import { Container, Box, Flex } from "@chakra-ui/react";
 import { ProductList } from "@/features/company/components/ProductList";
 import { CompanyAuthProvider } from "@/shared/context/CompanyAuthContext";
 import RequireAdminAuth from "@/shared/context/RequireCompanyAuth";
@@ -16,13 +16,13 @@ import { TransactionDetail } from "@/features/company/components/TransactionDeta
 import { OrderHistoryPage } from '@/features/company/pages/OrderHistoryPage';
 
 export const AppCompany = () => {
-  const minHeight = useBreakpointValue({ base: "100vh", md: "auto" });
 
   return (
     <CompanyAuthProvider>
+      <Flex direction="column" minH="100vh">
       <NavbarCompany />
-        <Box minH={minHeight} py={{ base: 4, md: 10 }}>
-          <Container px={{ base: 0, md: 4, lg: 8 }} pb={4} maxW={{ base: "100%", md: "container.md", lg: "container.lg", xl: "container.xl" }}>
+        <Box as="main" flex="1" py={{ base: 4, md: 8 }}>
+          <Container px={{ base: 0, md: 4, lg: 8 }} pb={4} maxW="7xl">
             <Routes>
               <Route path="/company/" element={<RequireAdminAuth><CompanyDashboard/></RequireAdminAuth>} /> 
               <Route path="/company/company-login" element={<CompanyLoginPage />} /> 
@@ -37,6 +37,7 @@ export const AppCompany = () => {
           </Container>
         </Box>
         <Footer />
+        </Flex>
         <Toaster />
     </CompanyAuthProvider>
   );

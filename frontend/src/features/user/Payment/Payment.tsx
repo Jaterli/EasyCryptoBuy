@@ -121,7 +121,7 @@ export function Payment() {
                 {index < activeStep ? (
                   <FaCheckCircle color="green" />
                 ) : index === activeStep ? (
-                  <Spinner size="sm" color="blue.500" />
+                  <Spinner size="sm" color="brand.fg" />
                 ) : (
                   <Box 
                     w="16px" 
@@ -471,7 +471,7 @@ export function Payment() {
             Por favor, espera a que se confirme o cancele la transacción actual antes de realizar una nueva compra.
           </Text>
           <Button 
-            colorPalette="blue" 
+            colorPalette="brand" 
             onClick={() => window.location.reload()}
             mt={4}
           >
@@ -499,7 +499,7 @@ export function Payment() {
             <TransactionData key={transactionData.id} tx={transactionData} />
           </Box>
           <Button 
-            colorPalette="blue" 
+            colorPalette="brand" 
             onClick={() => navigate("/purchase-history")}
             mt={4}
           >
@@ -530,7 +530,7 @@ export function Payment() {
             <VStack gap={4} textAlign="center" py={8}>
               <Text fontSize="xl" fontWeight="medium">Tu carrito está vacío</Text>
               <Text color="gray.500">No hay productos para mostrar</Text>
-              <Button colorScheme="blue" mt={4} onClick={() => navigate("/products-catalog")}>
+              <Button colorPalette="brand" mt={4} onClick={() => navigate("/products-catalog")}>
                 Explorar productos
               </Button>
             </VStack>
@@ -555,7 +555,7 @@ export function Payment() {
                     <Box flex={1}>
                       <Flex justify="space-between" wrap="wrap" gap={2}>
                         <Text fontWeight="bold" fontSize="lg">{item.product.name}</Text>
-                        <Text fontWeight="bold" color="blue.500">
+                        <Text fontWeight="bold" color="brand.fg">
                           ${(item.product.amount_usd * item.quantity).toFixed(2)}
                         </Text>
                       </Flex>
@@ -563,7 +563,7 @@ export function Payment() {
                         {item.product.description || "Sin descripción disponible"}
                       </Text>
                       <Flex justify="space-between" align="center" wrap="wrap" gap={2}>
-                        <Badge colorScheme="blue" variant="outline">
+                        <Badge colorPalette="brand" variant="outline">
                           x {item.quantity} unidad{item.quantity > 1 ? "es" : ""}
                         </Badge>
                         <Text fontSize="sm" opacity="0.5">
@@ -608,7 +608,7 @@ export function Payment() {
               <Button 
                 onClick={() => navigate("/cart-summary")} 
                 variant="outline" 
-                colorScheme="red" 
+                colorPalette="red" 
                 mt={4}
               >
                 Editar carrito
@@ -627,7 +627,7 @@ export function Payment() {
                     es necesario registrar la wallet y firmar un mensaje para verificar que eres el propietario.
                   </Text>
                   <Button 
-                    colorPalette="blue" 
+                    colorPalette="brand" 
                     onClick={() => navigate("/register-wallet")}
                   >
                     Ir al registro de wallet
@@ -675,7 +675,7 @@ export function Payment() {
                     </Text>
                     <Button 
                       mt={4}
-                      colorPalette="blue" 
+                      colorPalette="brand" 
                       onClick={() => {
                         setIsDialogOpen(false);
                         window.location.reload();

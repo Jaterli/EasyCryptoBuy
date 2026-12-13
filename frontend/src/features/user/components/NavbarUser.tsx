@@ -21,6 +21,7 @@ import { NavLink } from "react-router-dom";
 import { FaShoppingCart, FaPlug, FaPowerOff, FaWallet, FaBars } from "react-icons/fa";
 import { useCart } from "../context/CartContext";
 import TruncateAddress from "@/shared/components/TruncatedAddress";
+import { Logo } from "@/shared/components/Logo";
 
 export function Navbar() {
   const { address, isConnected, disconnectWallet } = useWallet();
@@ -43,7 +44,8 @@ export function Navbar() {
     <NavLink to={to}>
       {({ isActive }) => (
         <Button
-          variant={isActive ? "solid" : "ghost"}
+          variant="ghost"
+          aria-current={isActive ? "page" : undefined}
           width="full"
           justifyContent="flex-start"
           size="lg"
@@ -55,11 +57,32 @@ export function Navbar() {
     </NavLink>
   );
 
+  const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+
   const CartIcon = () => (
-    <HStack gap={2}>
-      <FaShoppingCart />
-      <Text>({cart.length})</Text>
-    </HStack>
+    <Box position="relative" display="inline-flex" alignItems="center">
+      <FaShoppingCart size={18} />
+      {cartCount > 0 && (
+        <Box
+          as="span"
+          position="absolute"
+          top="-8px"
+          right="-10px"
+          minW="18px"
+          h="18px"
+          px="5px"
+          borderRadius="full"
+          bg="brand.solid"
+          color="brand.contrast"
+          fontSize="11px"
+          fontWeight="700"
+          lineHeight="18px"
+          textAlign="center"
+        >
+          {cartCount}
+        </Box>
+      )}
+    </Box>
   );
 
   const WalletStatus = () => (
@@ -133,9 +156,9 @@ export function Navbar() {
         <Portal>
           <Drawer.Backdrop />
           <Drawer.Positioner>
-            <Drawer.Content bg={{ _dark: "blue.900", base: "blue.100" }}>
+            <Drawer.Content bg="bg.panel">
               <Drawer.Header fontSize={"lg"}>
-                  <Drawer.Title>EasyCryptoBuy</Drawer.Title>
+                  <Drawer.Title><Logo /></Drawer.Title>
               </Drawer.Header>
               <Drawer.CloseTrigger onClick={onClose} asChild>
                 <CloseButton size="sm" />
@@ -162,7 +185,7 @@ export function Navbar() {
                     </>
                   )}
                   <NavButton to="/cart-summary">
-                    <CartIcon /> Carrito
+                    <CartIcon /> <Text as="span" ml={3}>Carrito</Text>
                   </NavButton>
 
                   <Button
@@ -189,42 +212,43 @@ export function Navbar() {
   );
 
   const renderDesktopMenu = () => (
-    <HStack gap={4}>
+    <HStack gap={1}>
       <NavButton to="/products-catalog">Productos</NavButton>
       {isConnected && (
         <>
-          <NavButton to="/purchase-history">Historial de Compras</NavButton>
+          <NavButton to="/purchase-history">Historial</NavButton>
           <NavButton to="/profile">Perfil</NavButton>
         </>
       )}
-      <NavLink to="/cart-summary">
-        <Box px={2} py={1} _hover={{ bg: "transparent" }}>
+      <NavLink to="/cart-summary" aria-label={`Carrito (${cartCount} artículos)`}>
+        <Flex align="center" justify="center" w="44px" h="44px" borderRadius="md" _hover={{ bg: "var(--button-hover-bg-color)" }}>
           <CartIcon />
-        </Box>
+        </Flex>
       </NavLink>
-
-      <WalletStatus />
       <ColorModeButton size="md" />
+      {isConnected ? (
+        <WalletStatus />
+      ) : (
+        <Button ml={2} onClick={handleConnect} colorPalette="brand" borderRadius="lg">
+          <FaPlug /> Conectar wallet
+        </Button>
+      )}
     </HStack>
   );
 
   return (
     <Box 
       as="nav" 
-      px={{ base: 4, md: 6 }}
-      py={4}
-      boxShadow="sm"
+      px={{ base: 4, md: 8 }}
+      py={3}
       position="sticky"
       top={0}
-      zIndex="5"
-      bg="bg.surface"
+      zIndex="10"
     >
-      <Flex align="center">
-        <Box fontSize="xl" fontWeight="bold">
-          <NavLink to="/dashboard">
-            EasyCryptoBuy
-          </NavLink>
-        </Box>
+      <Flex align="center" maxW="7xl" mx="auto">
+        <NavLink to="/dashboard" aria-label="EasyCryptoBuy, inicio">
+          <Logo />
+        </NavLink>
         <Spacer />
         {isMobile ? renderMobileMenu() : renderDesktopMenu()}
       </Flex>

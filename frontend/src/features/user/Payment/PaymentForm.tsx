@@ -146,7 +146,7 @@ export function PaymentForm({
         </Field.Root>
         
         {!isTokenLoading && tokenPrices[selectedToken] && (
-          <Text fontSize="sm" color="blue.500" textAlign="center">
+          <Text fontSize="sm" color="brand.fg" textAlign="center">
             1 USD ≈ {(1 / tokenPrices[selectedToken]).toFixed(6)} {selectedToken} <br />
             1 {selectedToken} ≈ {(tokenPrices[selectedToken]).toFixed(6)}
           </Text>
@@ -159,7 +159,7 @@ export function PaymentForm({
         )}
 
         <Button
-          colorPalette="blue"
+          colorPalette="brand"
           onClick={handleAuthAndPayment}        
           disabled={isButtonDisabled}
           loading={isProcessing || isAuthLoading}
@@ -193,7 +193,7 @@ export function PaymentForm({
                     Cancelar
                   </Button>
                   <Button 
-                    colorPalette="blue" 
+                    colorPalette="brand" 
                     onClick={handleAuthConfirm}
                     loading={isAuthLoading}
                     disabled={!isWalletRegistered}

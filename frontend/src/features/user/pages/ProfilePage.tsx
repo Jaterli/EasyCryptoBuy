@@ -216,7 +216,7 @@ export default function ProfilePage() {
 
             <Button
               type="submit"
-              colorPalette="blue"
+              colorPalette="brand"
               loading={isSubmitting}
               loadingText="Guardando..."
               mt={4}

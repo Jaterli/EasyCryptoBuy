@@ -6,18 +6,18 @@ const NotFoundPage = () => {
 
   return (
     <Box minH="50vh" display="flex" alignItems="center" justifyContent="center">
-      <VStack spaceX={6} textAlign="center">
-        <Heading as="h1" size="2xl" color="red.500">
+      <VStack gap={4} textAlign="center">
+        <Heading as="h1" size="2xl" color="brand.fg">
           404
         </Heading>
         <Heading as="h2" size="lg">
-          Página no encontrada - Company
+          Página no encontrada
         </Heading>
         <Text fontSize="lg">
           Lo sentimos, la página que estás buscando no existe o ha sido movida.
         </Text>
         <Button
-          colorPalette="blue"
+          colorPalette="brand"
           size="lg"
           onClick={() => navigate('/company/')}
           mt={4}

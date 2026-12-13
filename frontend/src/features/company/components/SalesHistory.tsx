@@ -207,7 +207,7 @@ export function SalesHistory() {
 
       {/* Información del usuario seleccionado */}
       {filterOption === 'user' && selectedUser && (
-        <Box mb={6} p={4} bg={{ _dark: "blue.900", base: "blue.100" }} fontSize='sm' borderRadius="md">
+        <Box mb={6} p={4} bg="brand.subtle" fontSize='sm' borderRadius="md">
           <Text fontWeight="bold">Usuario seleccionado:</Text>
           <Text>Nombre: {selectedUser.name || 'No proporcionado'}</Text>
           <Text>Email: {selectedUser.email || 'No proporcionado'}</Text>

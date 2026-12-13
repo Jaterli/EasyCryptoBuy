@@ -270,7 +270,7 @@ export const ProductList: React.FC = () => {
       
       {isLoading ? (
         <Center py={10}>
-          <Spinner size="xl" color="blue.500" />
+          <Spinner size="xl" color="brand.fg" />
         </Center>
       ) : error ? (
         <Alert.Root status="error" mb={4}>
@@ -365,7 +365,7 @@ export const ProductList: React.FC = () => {
                         <IconButton
                           aria-label="Editar"
                           size={{ base: "xs", md: "sm" }}
-                          colorPalette="blue"
+                          colorPalette="brand"
                           variant="ghost"
                           onClick={() => {
                             setEditingProduct(product);

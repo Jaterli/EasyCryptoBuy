@@ -13,7 +13,10 @@ import {
   Portal,
   createListCollection,
   SimpleGrid,
+  Skeleton,
+  InputGroup,
 } from "@chakra-ui/react";
+import { FaSearch, FaShoppingCart } from "react-icons/fa";
 import { useCart } from "../context/CartContext";
 import { useNavigate } from "react-router-dom";
 import { ProductCard } from "../components/ProductCard";
@@ -88,7 +91,16 @@ export const ProductCatalogPage = () => {
   };
 
   if (isLoading) {
-    return <Box p={6}>Cargando productos...</Box>;
+    return (
+      <Box p={{ base: 4, md: 6 }} maxW="1400px" mx="auto">
+        <Skeleton h="40px" w="280px" mb={8} borderRadius="md" />
+        <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4 }} gap={6}>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Skeleton key={i} h="380px" borderRadius="16px" />
+          ))}
+        </SimpleGrid>
+      </Box>
+    );
   }
 
   if (error) {
@@ -102,16 +114,23 @@ export const ProductCatalogPage = () => {
 
   return (
     <Box p={{ base: 4, md: 6 }} maxW="1400px" mx="auto">
-      <Heading size="xl" mb={6}>Catálogo de Productos</Heading>
+      <Box mb={8}>
+        <Heading as="h1" fontSize={{ base: "3xl", md: "4xl" }} mb={2}>Catálogo</Heading>
+        <Text color="fg.muted">Todos los productos se pueden pagar con criptomonedas desde tu wallet.</Text>
+      </Box>
 
       <VStack align="stretch" mb={6} gap={4}>
         <HStack gap={4} flexWrap="wrap">
           <Box flex="2" minW="200px">
-            <Input
-              placeholder="Buscar por nombre o descripción..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+            <InputGroup startElement={<FaSearch />}>
+              <Input
+                aria-label="Buscar productos"
+                placeholder="Buscar por nombre o descripción..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                bg="bg.panel"
+              />
+            </InputGroup>
           </Box>
 
           <Box flex="1" minW="200px">
@@ -151,14 +170,14 @@ export const ProductCatalogPage = () => {
           )}
         </HStack>
 
-        <Text fontSize="sm" color="gray.500">
-          {filteredProducts.length} producto(s) encontrado(s)
+        <Text fontSize="sm" color="fg.muted">
+          {filteredProducts.length} {filteredProducts.length === 1 ? "producto" : "productos"}
         </Text>
       </VStack>
 
       {filteredProducts.length === 0 ? (
-        <Box textAlign="center" py={10}>
-          <Text fontSize="lg" color="gray.500">
+        <Box textAlign="center" py={16} borderWidth="1px" borderStyle="dashed" borderColor="var(--border-color)" borderRadius="16px">
+          <Text fontSize="lg" color="fg.muted">
             No se encontraron productos con los filtros seleccionados.
           </Text>
           <Button onClick={handleResetFilters} mt={4} variant="outline">
@@ -178,16 +197,17 @@ export const ProductCatalogPage = () => {
 
       {cart.length > 0 && (
         <Button
-          colorScheme="blue"
-          mt={8}
+          size="lg"
+          borderRadius="full"
           onClick={() => navigate("/cart-summary")}
           position="fixed"
-          bottom={4}
-          right={4}
+          bottom={6}
+          right={6}
           boxShadow="lg"
           zIndex={100}
         >
-          Carrito ({cart.length})
+          <FaShoppingCart />
+          Ver carrito ({cart.reduce((acc, item) => acc + item.quantity, 0)})
         </Button>
       )}
     </Box>

@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, useLocation } from "react-router-dom";
 import { WagmiProvider } from "wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ChakraProvider } from "@chakra-ui/react";
+import { ChakraProvider, Center, Spinner } from "@chakra-ui/react";
 import { ColorModeProvider } from "@/shared/components/ui/color-mode.tsx";
 import { customSystem } from "@/theme/index.ts";
 import { config } from "@/config/wagmi.ts";
@@ -18,7 +18,7 @@ export const AppRouterSelector = () => {
   const isCompanyPath = location.pathname.startsWith("/company");
 
   return (
-    <Suspense fallback={<div>Cargando app...</div>}>
+    <Suspense fallback={<Center minH="100vh"><Spinner size="lg" color="brand.solid" /></Center>}>
       {isCompanyPath ? (
         <AppCompany />
       ) : (

@@ -1,4 +1,32 @@
-import { Card, Flex, Text, Heading } from '@chakra-ui/react';
+import { Card, Flex, Text, SimpleGrid } from '@chakra-ui/react';
+import { IconType } from 'react-icons';
+import { FaCoins, FaUsers, FaExchangeAlt, FaBoxes } from 'react-icons/fa';
+
+interface KpiProps {
+  label: string;
+  value: string;
+  hint: string;
+  icon: IconType;
+}
+
+function Kpi({ label, value, hint, icon: IconComp }: KpiProps) {
+  return (
+    <Card.Root>
+      <Card.Body p={5} gap={3}>
+        <Flex justify="space-between" align="center">
+          <Text fontSize="sm" color="fg.muted" fontWeight="500">{label}</Text>
+          <Flex w="36px" h="36px" align="center" justify="center" borderRadius="lg" bg="brand.subtle" color="brand.fg">
+            <IconComp aria-hidden="true" />
+          </Flex>
+        </Flex>
+        <Text fontSize={{ base: "2xl", md: "3xl" }} fontWeight="700" fontFamily="heading" lineHeight="1.1">
+          {value}
+        </Text>
+        <Text fontSize="xs" color="fg.muted">{hint}</Text>
+      </Card.Body>
+    </Card.Root>
+  );
+}
 
 export function KpiCards({ 
   totalRevenue, 
@@ -12,38 +40,11 @@ export function KpiCards({
   inventoryValue: number;
 }) {
   return (
-    <Flex gap={4} wrap="wrap">
-      <Card.Root p={4} flex="1" minW="200px">
-        <Text fontSize="sm" color="gray.500">Ingresos Totales</Text>
-        <Card.Header>
-            <Heading size="lg">${totalRevenue.toLocaleString()}</Heading>
-        </Card.Header>
-        <Text fontSize="sm">USDT</Text>
-      </Card.Root>
-      
-      <Card.Root p={4} flex="1" minW="200px">
-        <Text fontSize="sm" color="gray.500">Usuarios Activos</Text>
-        <Card.Header>
-            <Heading size="lg">{activeUsers}</Heading>
-        </Card.Header>
-        <Text fontSize="sm">Últimos 30 días</Text>
-      </Card.Root>
-      
-      <Card.Root p={4} flex="1" minW="200px">
-        <Text fontSize="sm" color="gray.500">Transacciones</Text>
-        <Card.Header>
-            <Heading size="lg">{totalTransactions}</Heading>
-        </Card.Header>        
-        <Text fontSize="sm">Total historico</Text>
-      </Card.Root>
-      
-      <Card.Root p={4} flex="1" minW="200px">
-        <Text fontSize="sm" color="gray.500">Valor Inventario</Text>
-        <Card.Header>
-            <Heading size="lg">${inventoryValue.toLocaleString()}</Heading>
-        </Card.Header>                
-        <Text fontSize="sm">Productos en stock</Text>
-      </Card.Root>
-    </Flex>
+    <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={4}>
+      <Kpi label="Ingresos totales" value={`$${totalRevenue.toLocaleString()}`} hint="USDT" icon={FaCoins} />
+      <Kpi label="Usuarios activos" value={activeUsers.toLocaleString()} hint="Últimos 30 días" icon={FaUsers} />
+      <Kpi label="Transacciones" value={totalTransactions.toLocaleString()} hint="Total histórico" icon={FaExchangeAlt} />
+      <Kpi label="Valor del inventario" value={`$${inventoryValue.toLocaleString()}`} hint="Productos en stock" icon={FaBoxes} />
+    </SimpleGrid>
   );
 }

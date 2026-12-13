@@ -95,7 +95,7 @@ const CompanyLoginPage: React.FC = () => {
           
           <Button 
             type="submit"
-            colorPalette="blue" 
+            colorPalette="brand" 
             loading={isSubmitting}
             loadingText="Iniciando sesión..."
             width="full"

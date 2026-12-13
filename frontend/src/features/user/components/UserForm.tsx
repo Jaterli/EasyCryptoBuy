@@ -54,7 +54,7 @@ const UserForm = ({ onSubmit }: UserFormProps) => {
           </Fieldset.Content>
           {/* Botones de envío y cancelación */}
           <Flex justify="center" gap={4}>
-            <Button type="submit" colorPalette="blue" size="lg" px={8}>
+            <Button type="submit" colorPalette="brand" size="lg" px={8}>
               Registrar
             </Button>
           </Flex>
