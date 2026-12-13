@@ -134,7 +134,7 @@ def get_all_transactions(request):
 
 
 @api_view(["GET"])
-@permission_classes([AllowAny])
+@permission_classes([IsAdminUser])
 def company_dashboard(request):
     # Fechas para filtros
     thirty_days_ago = timezone.now() - timedelta(days=30)

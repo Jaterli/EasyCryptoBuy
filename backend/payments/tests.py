@@ -234,3 +234,77 @@ class VerifyReceiptDecodingTests(TestCase):
     def test_decodes_and_rejects_dust_payment(self):
         from payments.verification import verify_receipt
         self.assertFalse(verify_receipt(self.contract, self.receipt(1), make_tx()).ok)
+
+
+@override_settings(WEB3_PROVIDER="http://rpc.test", PAYMENT_CONTRACT_ADDRESS=CONTRACT, TOKEN_ADDRESSES=TOKENS)
+class OwnershipPermissionTests(PaymentViewsTestBase):
+    """Un cliente solo puede ver, crear, modificar, borrar y facturar sus propios pedidos."""
+
+    def setUp(self):
+        super().setUp()
+        other = User.objects.create_user(username=OTHER_WALLET, password="x")
+        UserProfile.objects.create(user=other, wallet_address=OTHER_WALLET, name="Otro", email="o@example.com")
+        self.other_tx = Transaction.objects.create(
+            wallet_address=OTHER_WALLET, amount=Decimal("20"), amount_usd=Decimal("20"),
+            transaction_hash="0x" + "cd" * 32, token="USDC", status="pending",
+        )
+        self.own_tx = Transaction.objects.create(
+            wallet_address=WALLET.lower(), amount=Decimal("20"), amount_usd=Decimal("20"),
+            transaction_hash="0x" + "ef" * 32, token="USDC", status="confirmed",
+        )
+
+    def test_cannot_register_order_for_another_wallet(self):
+        response = self.client.post("/api/payments/register-transaction", {
+            "wallet_address": OTHER_WALLET, "amount": "20", "token": "USDC",
+            "cart_items": [{"product_id": self.product.id, "quantity": 1}],
+        }, format="json")
+        self.assertEqual(response.status_code, 403)
+
+    def test_cannot_update_another_users_order(self):
+        response = self.client.put(f"/api/payments/update-transaction/{self.other_tx.id}", {
+            "wallet_address": WALLET, "amount": "20", "token": "USDC", "transaction_hash": "0x" + "12" * 32,
+        }, format="json")
+        self.assertEqual(response.status_code, 404)
+
+    def test_cannot_delete_another_users_order(self):
+        response = self.client.delete(f"/api/payments/delete-transaction/{self.other_tx.id}")
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Transaction.objects.filter(id=self.other_tx.id).exists())
+
+    def test_lists_only_own_transactions(self):
+        self.assertEqual(self.client.get(f"/api/payments/get-transactions-by-wallet/{OTHER_WALLET}").status_code, 403)
+        response = self.client.get(f"/api/payments/get-transactions-by-wallet/{WALLET}")
+        self.assertEqual(response.status_code, 200)
+        ids = [t["id"] for t in response.json()["transactions"]]
+        self.assertEqual(ids, [self.own_tx.id])  # dirección en otra capitalización: también es suya
+
+    def test_cannot_read_another_users_order_items_or_detail(self):
+        self.assertEqual(self.client.get(f"/api/payments/get-transaction-order-items/{self.other_tx.id}").status_code, 404)
+        self.assertEqual(self.client.get(f"/api/payments/get-transaction-detail/{self.other_tx.transaction_hash}").status_code, 404)
+        self.assertEqual(self.client.get(f"/api/payments/get-transaction-detail/{self.own_tx.transaction_hash}").status_code, 200)
+
+    def test_invoice_requires_session_and_ownership(self):
+        url = "/api/payments/generate-invoice/{}"
+        self.assertEqual(APIClient().get(url.format(self.own_tx.id)).status_code, 401)
+        self.assertEqual(self.client.get(url.format(self.other_tx.id)).status_code, 404)
+        response = self.client.get(url.format(self.own_tx.id))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+
+    def test_staff_can_download_any_invoice(self):
+        staff = User.objects.create_user(username="admin", password="x", is_staff=True)
+        client = APIClient()
+        client.force_authenticate(user=staff)
+        self.assertEqual(client.get(f"/api/payments/generate-invoice/{self.other_tx.id}").status_code, 200)
+
+
+class CompanyDashboardPermissionTests(TestCase):
+    def test_dashboard_requires_admin(self):
+        self.assertEqual(APIClient().get("/api/company/company-dashboard").status_code, 401)
+        customer = User.objects.create_user(username=WALLET, password="x")
+        client = APIClient()
+        client.force_authenticate(user=customer)
+        self.assertEqual(client.get("/api/company/company-dashboard").status_code, 403)
+        staff = User.objects.create_user(username="admin", password="x", is_staff=True)
+        client.force_authenticate(user=staff)
+        self.assertEqual(client.get("/api/company/company-dashboard").status_code, 200)

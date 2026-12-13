@@ -50,6 +50,10 @@ export const authUserAPI = {
   }) => axios.post(`${API_PATHS.users}/wallet-auth`, payload),
   
 
+  // La factura requiere sesión: se descarga con el token y se abre como blob
+  downloadInvoice: (transactionId: number) =>
+    authUserAxios.get<Blob>(`${API_PATHS.payments}/generate-invoice/${transactionId}`, { responseType: 'blob' }),
+
   getTransactionsByWallet: (wallet: string) =>
     authUserAxios.get(`${API_PATHS.payments}/get-transactions-by-wallet/${wallet}`),
 

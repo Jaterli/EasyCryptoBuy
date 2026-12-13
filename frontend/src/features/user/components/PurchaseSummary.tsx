@@ -19,7 +19,6 @@ import {
 } from 'react-icons/fa';
 import { useState, useEffect } from 'react';
 import { OrderItem } from '@/shared/types/types';
-import { API_PATHS } from '@/config/paths';
 import { authUserAPI } from '../services/userApi';
 import { toaster } from '@/shared/components/ui/toaster';
 
@@ -130,8 +129,21 @@ export const PurchaseSummary = ({transactionId}: {transactionId: number}) => {
 
   const summary = getSummary();
 
-  const handleDownloadInvoice = (transactionId: number) => {
-    window.open(`${API_PATHS.payments}/generate-invoice/${transactionId}`, '_blank');
+  const handleDownloadInvoice = async (transactionId: number) => {
+    try {
+      const { data } = await authUserAPI.downloadInvoice(transactionId);
+      const url = URL.createObjectURL(new Blob([data], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `factura_${transactionId}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error al descargar la factura:', error);
+      toaster.create({ title: 'No se pudo descargar la factura', type: 'error' });
+    }
   };
 
   if (loading) {

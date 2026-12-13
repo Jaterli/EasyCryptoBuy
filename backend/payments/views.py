@@ -23,6 +23,32 @@ from .verification import TOKEN_DECIMALS, expected_token_address, verify_receipt
 logger = logging.getLogger(__name__)
 
 
+def _session_wallet(request):
+    """Wallet del usuario autenticado (de su perfil), en minúsculas; None si no tiene."""
+    profile = getattr(request.user, 'profile', None)
+    return profile.wallet_address.lower() if profile and profile.wallet_address else None
+
+
+def _is_own_wallet(request, wallet_address):
+    wallet = _session_wallet(request)
+    return bool(wallet) and wallet == str(wallet_address or '').lower()
+
+
+def _get_own_transaction(request, **lookup):
+    """Transacción del usuario autenticado; Transaction.DoesNotExist si no existe o es de otro.
+
+    Responder igual en ambos casos evita revelar qué pedidos existen.
+    """
+    wallet = _session_wallet(request)
+    if not wallet:
+        raise Transaction.DoesNotExist
+    return Transaction.objects.get(wallet_address__iexact=wallet, **lookup)
+
+
+def _forbidden_wallet():
+    return Response({"success": False, "message": "La wallet no corresponde a tu sesión"}, status=403)
+
+
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def register_transaction(request):
@@ -37,6 +63,9 @@ def register_transaction(request):
 
     if not cart_items_data:
         return Response({"success": False, "message": "El carrito está vacío"}, status=400)
+
+    if not _is_own_wallet(request, wallet_address):
+        return _forbidden_wallet()
 
     try:
         amount = Decimal(str(amount))
@@ -183,7 +212,7 @@ def update_transaction(request, transaction_id):
         return Response({"success": False, "message": "Transacción no encontrada"}, status=404)
 
     try:
-        tx = Transaction.objects.get(id=transaction_id)
+        tx = _get_own_transaction(request, id=transaction_id)
     except Transaction.DoesNotExist:
         return Response({"success": False, "message": "Transacción no encontrada"}, status=404)
 
@@ -216,8 +245,8 @@ def update_transaction(request, transaction_id):
 @permission_classes([IsAuthenticated])
 def delete_transaction(request, transaction_id):
     try:
-        # Obtener la transacción
-        tx = Transaction.objects.get(id=transaction_id)
+        # Obtener la transacción (solo las del usuario autenticado)
+        tx = _get_own_transaction(request, id=transaction_id)
 
         # Solo permitir eliminar transacciones pendientes
         if tx.status != 'pending':
@@ -286,9 +315,17 @@ def check_pending_transactions(request, wallet_address):
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
 
+@api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def generate_invoice(request, transaction_id):
-    transaction = get_object_or_404(Transaction, id=transaction_id)
+    # Sin @api_view, @permission_classes no tenía efecto y la factura era pública
+    if request.user.is_staff:
+        transaction = get_object_or_404(Transaction, id=transaction_id)
+    else:
+        try:
+            transaction = _get_own_transaction(request, id=transaction_id)
+        except Transaction.DoesNotExist:
+            raise Http404("Transacción no encontrada")
     order_items = transaction.order_items.select_related('product').all()
 
     response = HttpResponse(content_type='application/pdf')
@@ -381,8 +418,10 @@ def generate_invoice(request, transaction_id):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def get_transactions_by_wallet(request, wallet_address):
+    if not _is_own_wallet(request, wallet_address):
+        return _forbidden_wallet()
     try:
-        transactions = Transaction.objects.filter(wallet_address=wallet_address).order_by('-created_at')
+        transactions = Transaction.objects.filter(wallet_address__iexact=wallet_address).order_by('-created_at')
     except Transaction.DoesNotExist:
         return Response({"success": False, "error": "No se han encontrado transacciones."}, status=status.HTTP_404_NOT_FOUND)
 
@@ -404,10 +443,10 @@ def get_transactions_by_wallet(request, wallet_address):
 
 
 @api_view(["GET"])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def get_transaction_detail(request, tx_hash):
     try:
-        transaction = Transaction.objects.get(transaction_hash=tx_hash)
+        transaction = _get_own_transaction(request, transaction_hash=tx_hash)
         serializer = TransactionSerializer(transaction)
         return Response({'success': True, 'data': serializer.data})
     except Transaction.DoesNotExist:
@@ -418,7 +457,7 @@ def get_transaction_detail(request, tx_hash):
 @permission_classes([IsAuthenticated])
 def get_transaction_order_items(request, transaction_id):
     try:
-        transaction = Transaction.objects.get(id=transaction_id)
+        transaction = _get_own_transaction(request, id=transaction_id)
     except Transaction.DoesNotExist:
         return Response({"success": False, "error": "Transacción no encontrada."}, status=status.HTTP_404_NOT_FOUND)
 
