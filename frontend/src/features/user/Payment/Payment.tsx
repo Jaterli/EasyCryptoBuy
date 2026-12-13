@@ -546,7 +546,7 @@ export function Payment() {
                 >
                   <Flex gap={4} direction={{ base: "column", sm: "row" }}>
                     <Image 
-                      src={item.product.image || "https://placehold.co/300x200?text=Sin+Imagen"}
+                      src={item.product.image || "/sin-imagen.svg"}
                       boxSize={{ base: "100%", sm: "80px" }}
                       objectFit="cover"
                       borderRadius="md"

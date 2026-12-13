@@ -9,6 +9,7 @@ import {
 } from "react-icons/fa";
 import { Logo } from "@/shared/components/Logo";
 import { ColorModeButton } from "@/shared/components/ui/color-mode";
+import Footer from "@/shared/components/Footer";
 import { PAGE_MAX_W, PAGE_PX } from "@/shared/layout";
 
 const SECTION_BORDER = { borderTopWidth: "1px", borderColor: "var(--separator)" } as const;
@@ -447,17 +448,7 @@ export default function LandingPage() {
         </Box>
       </Box>
 
-      {/* Pie */}
-      <Box as="footer" {...SECTION_BORDER}>
-        <Flex maxW={PAGE_MAX_W} mx="auto" px={PAGE_PX} py={8} gap={4} justify="space-between" wrap="wrap" fontSize="sm" color="fg.muted">
-          <Text>© {new Date().getFullYear()} EasyCryptoBuy · Proyecto personal de pagos en cripto para e-commerce</Text>
-          <HStack gap={6} wrap="wrap">
-            <Link href="#tiendas">Para tiendas</Link>
-            <Link href="#como">Cómo funciona</Link>
-            <Link href="#seguridad">Seguridad</Link>
-          </HStack>
-        </Flex>
-      </Box>
+      <Footer />
     </Box>
   );
 }

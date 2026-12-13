@@ -268,7 +268,7 @@ Desarrollado como parte del **Máster en Desarrollo Full Stack y Blockchain**, d
 
 Para preguntas sobre el proyecto o oportunidades de colaboración:
 
-- **Email**: admin@jaterli.com
+- **Email**: jaterli.dev@gmail.com
 - **LinkedIn**: [Linkedin](https://www.linkedin.com/in/jaterli/)
 - **Portfolio**: [jaterli.com](https://jaterli.com)
 

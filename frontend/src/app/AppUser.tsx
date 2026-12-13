@@ -18,6 +18,8 @@ import ProfilePage from "@/features/user/pages/ProfilePage";
 import { AuthDialogProvider } from "@/features/user/context/AuthDialogContext";
 import { RequireAuthentication } from "@/features/user/guards/RequireAuthentication";
 import LandingPage from "@/features/landing/LandingPage";
+import { LegalNoticePage, PrivacyPolicyPage, CookiesPolicyPage } from "@/features/legal/LegalPages";
+import { LEGAL_ROUTES } from "@/features/legal/legalInfo";
 import { PAGE_MAX_W, PAGE_PX } from "@/shared/layout";
 
 // Layout de la tienda: barra de navegación, contenido y pie
@@ -48,6 +50,9 @@ export const AppUser = () => {
               <Route path="/payment" element={<RequireWallet><RequireRegistration><Payment /></RequireRegistration></RequireWallet>} />
               <Route path="/register-wallet" element={<RequireWallet><RegisterWalletPage /></RequireWallet>} />
               <Route path="/profile" element={<RequireWallet><RequireRegistration><RequireAuthentication><ProfilePage /></RequireAuthentication></RequireRegistration></RequireWallet>} />
+              <Route path={LEGAL_ROUTES.notice} element={<LegalNoticePage />} />
+              <Route path={LEGAL_ROUTES.privacy} element={<PrivacyPolicyPage />} />
+              <Route path={LEGAL_ROUTES.cookies} element={<CookiesPolicyPage />} />
               <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>
