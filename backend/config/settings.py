@@ -50,6 +50,10 @@ TOKEN_ADDRESSES = {
     'ETH': os.getenv('ETH_ADDRESS', '0x0000000000000000000000000000000000000000'),
 }
 
+# Margen aceptado entre el importe en tokens que envía el cliente y el que calcula
+# el backend con su propio precio (los precios de CoinGecko se cachean 5 minutos).
+PAYMENT_PRICE_TOLERANCE = os.getenv('PAYMENT_PRICE_TOLERANCE', '0.02')
+
 # ========== CORS ==========
 CORS_ALLOWED_ORIGINS = [
     "https://easycryptobuy.jaterli.com",

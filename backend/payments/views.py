@@ -17,6 +17,8 @@ from users.models import UserProfile
 from .serializers import OrderItemSerializer, TransactionSerializer
 from django.db import transaction
 import logging
+from ._services.coingecko import CoinGeckoServiceError, get_token_price_usd
+from .verification import TOKEN_DECIMALS, expected_token_address, verify_receipt
 
 logger = logging.getLogger(__name__)
 
@@ -37,9 +39,14 @@ def register_transaction(request):
         return Response({"success": False, "message": "El carrito está vacío"}, status=400)
 
     try:
-        amount = Decimal(amount)
+        amount = Decimal(str(amount))
     except (TypeError, InvalidOperation):
         return Response({"success": False, "message": "El campo 'amount' es inválido"}, status=400)
+    if not amount.is_finite() or amount <= 0:
+        return Response({"success": False, "message": "El campo 'amount' debe ser mayor que cero"}, status=400)
+
+    if token not in TOKEN_DECIMALS or not expected_token_address(token):
+        return Response({"success": False, "message": f"Token no soportado: {token}"}, status=400)
 
     # Verificación de WEB3_PROVIDER
     provider_url = getattr(settings, 'WEB3_PROVIDER', None)
@@ -68,7 +75,7 @@ def register_transaction(request):
         product_id = item_data.get('product_id')
         quantity = item_data.get('quantity')
         
-        if not product_id or not quantity:
+        if not product_id or isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0:
             return Response({"success": False, "message": "Datos de producto inválidos"}, status=400)
         
         try:
@@ -90,6 +97,22 @@ def register_transaction(request):
             
         except Product.DoesNotExist:
             return Response({"success": False, "message": f"Producto {product_id} no encontrado"}, status=404)
+
+    # El importe en tokens lo calcula el cliente: comprobarlo con el precio del backend
+    try:
+        token_price_usd = Decimal(str(get_token_price_usd(token)))
+    except CoinGeckoServiceError as e:
+        logger.error(f"No se pudo validar el importe del pedido: {e}")
+        return Response({"success": False, "message": "No se pudo obtener el precio del token. Inténtalo de nuevo en unos minutos."}, status=503)
+
+    expected_amount = total_usd / token_price_usd
+    tolerance = Decimal(str(settings.PAYMENT_PRICE_TOLERANCE))
+    if amount < expected_amount * (Decimal(1) - tolerance):
+        return Response({
+            "success": False,
+            "message": f"El importe ({amount} {token}) no cubre el total del pedido ({total_usd} USD).",
+            "expected_amount": str(expected_amount.quantize(Decimal(10) ** -TOKEN_DECIMALS[token])),
+        }, status=400)
 
     # Crear transacción y OrderItems
     with transaction.atomic():
@@ -159,30 +182,27 @@ def update_transaction(request, transaction_id):
     except Exception:
         return Response({"success": False, "message": "Transacción no encontrada"}, status=404)
 
-    if tx_receipt is None or tx_receipt.status != 1:
-        return Response({"success": False, "message": "Transacción fallida o no confirmada"}, status=400)
-
-    try:
-        tx_data = web3.eth.get_transaction(transaction_hash)
-        if tx_data['from'].lower() != wallet_address.lower():
-            return Response({"success": False, "message": "La dirección no coincide con el remitente"}, status=400)
-    except Exception:
-        return Response({"success": False, "message": "No se pudo verificar el remitente de la transacción"}, status=500)
-
     try:
         tx = Transaction.objects.get(id=transaction_id)
     except Transaction.DoesNotExist:
         return Response({"success": False, "message": "Transacción no encontrada"}, status=404)
 
+    if tx.status not in ('pending', 'confirming', 'confirmed'):
+        return Response({"success": False, "message": "La transacción ya no está activa"}, status=400)
+
     if Transaction.objects.exclude(id=tx.id).filter(transaction_hash=transaction_hash).exists():
         return Response({"success": False, "message": "El hash ya está registrado en otra transacción"}, status=409)
 
-    # Actualizar campos básicos de la transacción
-    tx.wallet_address = wallet_address
-    tx.amount = amount
+    # El pago debe ir al contrato, ser de este pedido, de su wallet y token, y cubrir su importe.
+    # El importe, el token y la wallet son los registrados: el cliente no puede cambiarlos aquí.
+    contract = web3.eth.contract(address=settings.PAYMENT_CONTRACT_ADDRESS, abi=settings.PAYMENT_CONTRACT_ABI)
+    check = verify_receipt(contract, tx_receipt, tx)
+    if not check.ok:
+        logger.warning(f"Pago rechazado para la transacción {tx.id} ({transaction_hash}): {check.reason}")
+        return Response({"success": False, "message": check.reason}, status=400)
+
     tx.transaction_hash = transaction_hash
-    tx.token = token
-    tx.save()
+    tx.save(update_fields=['transaction_hash'])
 
     return Response({
         "success": True,

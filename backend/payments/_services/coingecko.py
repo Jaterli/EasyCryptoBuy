@@ -14,6 +14,49 @@ class CoinGeckoServiceError(Exception):
     """Excepción personalizada para errores del servicio"""
     pass
 
+
+# Ids de CoinGecko de los tokens aceptados en la tienda (los mismos que usa el frontend)
+TOKEN_COINGECKO_IDS = {
+    "ETH": "ethereum",
+    "USDC": "usd-coin",
+    "USDT": "tether",
+    "LINK": "chainlink",
+}
+
+
+def get_token_price_usd(token):
+    """Precio en USD de un token aceptado, con caché de 5 minutos.
+
+    Raises:
+        CoinGeckoServiceError: si el token no está soportado o no hay precio disponible.
+    """
+    coin_id = TOKEN_COINGECKO_IDS.get(token)
+    if not coin_id:
+        raise CoinGeckoServiceError(f"Token no soportado: {token}")
+
+    cache_key = f"token_price_usd_{coin_id}"
+    cached_price = cache.get(cache_key)
+    if cached_price is not None:
+        return cached_price
+
+    try:
+        response = requests.get(
+            COINGECKO_API_URL,
+            params={"ids": coin_id, "vs_currencies": "usd"},
+            timeout=5,
+        )
+        response.raise_for_status()
+        price = response.json().get(coin_id, {}).get("usd")
+    except (requests.exceptions.RequestException, ValueError) as e:
+        logger.error(f"Error en API CoinGecko para {token}: {e}")
+        raise CoinGeckoServiceError(f"No se pudo obtener el precio de {token}") from e
+
+    if not price or price <= 0:
+        raise CoinGeckoServiceError(f"Precio no disponible para {token}")
+
+    cache.set(cache_key, price, timeout=CACHE_TIMEOUT)
+    return price
+
 def get_eth_price_in_fiat(currency="usd", force_refresh=False):
     """
     Obtiene el precio de ETH con caché y manejo de errores profesional.

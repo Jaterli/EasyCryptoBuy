@@ -5,6 +5,7 @@ from datetime import timedelta
 from web3 import AsyncWeb3, WebSocketProvider
 from django.conf import settings
 from payments.models import Transaction, OrderItem
+from payments.verification import verify_receipt
 import asyncio
 import json
 from asgiref.sync import sync_to_async
@@ -180,32 +181,22 @@ class Command(BaseCommand):
                 await self.handle_failed_transaction(transaction)
                 return 'failed'
                 
-            block_number = receipt['blockNumber']
+            # Verificar el pago completo (contrato, pedido, wallet, token e importe)
+            check = verify_receipt(contract, receipt, transaction)
 
-            # Filtrar eventos por transactionId
-            events = await contract.events.PaymentReceived.get_logs(
-                argument_filters={'transactionId': transaction.id},
-                from_block=block_number,
-                to_block=block_number
-            )
-
-            logger.debug(f"Eventos encontrados para transacción {transaction.id}:")
-            for event in events:
-                logger.debug(json.dumps(dict(event), indent=2, default=str))
-
-            if not events:
+            if not check.ok:
+                logger.warning(f"Transacción {transaction.id} rechazada: {check.reason}")
                 # Transacción fallida - reponer stock
                 await self.handle_failed_transaction(transaction)
                 return 'failed'
             else:
                 # Transacción confirmada
-                event = events[0]
                 @sync_to_async
                 def confirm_transaction():
                     transaction.status = 'confirmed'
-                    transaction.save()
+                    transaction.save(update_fields=['status'])
                 await confirm_transaction()
-                logger.info(f"Transacción {transaction.id} confirmada (evento encontrado en {event['blockNumber']})")
+                logger.info(f"Transacción {transaction.id} confirmada tras verificar el pago on-chain")
                 return 'confirmed'
 
         except Exception as e:
