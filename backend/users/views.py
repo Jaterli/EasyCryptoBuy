@@ -1,5 +1,5 @@
 import time
-from venv import logger
+import logging
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.models import User
@@ -20,6 +20,8 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from django_ratelimit.decorators import ratelimit
 from .serializers import UserProfileSerializer
+
+logger = logging.getLogger(__name__)
 
 
 @ratelimit(key='user', rate='5/m')  # 5 peticiones por minuto por IP
