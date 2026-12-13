@@ -48,7 +48,7 @@ export default function Home() {
   const tokens = ["ETH", "USDC", "USDT", "LINK"];
 
   return (
-    <Box px={{ base: 4, md: 6 }} py={{ base: 2, md: 4 }} maxW="1200px" mx="auto">
+    <Box py={{ base: 2, md: 4 }}>
       <VStack gap={{ base: 8, md: 10 }} align="stretch">
         {/* Hero */}
         <Flex

@@ -1,5 +1,5 @@
 import { Outlet, Route, Routes } from "react-router-dom";
-import { Box, Container, Flex } from "@chakra-ui/react";
+import { Box, Flex } from "@chakra-ui/react";
 import { Toaster } from "@/shared/components/ui/toaster";
 import { Navbar } from "@/features/user/components/NavbarUser";
 import { WalletProvider } from "@/features/user/context/WalletProvider";
@@ -18,15 +18,16 @@ import ProfilePage from "@/features/user/pages/ProfilePage";
 import { AuthDialogProvider } from "@/features/user/context/AuthDialogContext";
 import { RequireAuthentication } from "@/features/user/guards/RequireAuthentication";
 import LandingPage from "@/features/landing/LandingPage";
+import { PAGE_MAX_W, PAGE_PX } from "@/shared/layout";
 
 // Layout de la tienda: barra de navegación, contenido y pie
 const StoreLayout = () => (
   <Flex direction="column" minH="100vh">
     <Navbar />
     <Box as="main" flex="1" pt={{ base: 4, md: 8 }} pb={{ base: 10, md: 16 }}>
-      <Container px={{ base: 0, md: 4, lg: 8 }} maxW="7xl">
+      <Box maxW={PAGE_MAX_W} mx="auto" px={PAGE_PX}>
         <Outlet />
-      </Container>
+      </Box>
     </Box>
     <Footer />
   </Flex>

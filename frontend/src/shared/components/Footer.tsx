@@ -1,12 +1,13 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
+import { PAGE_MAX_W, PAGE_PX } from "@/shared/layout";
 
 export default function Footer() {
   return (
     <Box as="footer" mt="auto" borderTopWidth="1px" borderColor="var(--separator)">
       <Flex
-        maxW="7xl"
+        maxW={PAGE_MAX_W}
         mx="auto"
-        px={{ base: 4, md: 8 }}
+        px={PAGE_PX}
         py={6}
         gap={2}
         direction={{ base: "column", md: "row" }}

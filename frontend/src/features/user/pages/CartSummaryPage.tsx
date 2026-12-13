@@ -22,7 +22,7 @@ export const CartSummaryPage = () => {
 
   if (cart.length === 0) {
     return (
-      <Box p={{ base: 4, md: 6 }} maxW="640px" mx="auto">
+      <Box py={{ base: 4, md: 6 }} maxW="640px" mx="auto">
         <VStack
           gap={4}
           textAlign="center"
@@ -45,7 +45,7 @@ export const CartSummaryPage = () => {
   }
 
   return (
-    <Box p={{ base: 4, md: 6 }} maxW="1400px" mx="auto">
+    <Box py={{ base: 4, md: 6 }}>
       <Flex justify="space-between" align="flex-end" wrap="wrap" gap={4} mb={8}>
         <Box>
           <Heading as="h1" fontSize={{ base: "3xl", md: "4xl" }} mb={2}>Carrito</Heading>

@@ -75,7 +75,7 @@ export const TransactionDetail: React.FC = () => {
 
 
   return (
-    <Box p={{ base: 3, md: 6 }}>
+    <Box py={{ base: 3, md: 6 }}>
       <Button size={"xs"} float={"right"} onClick={() => navigate(-1)}>Volver</Button>
       <Heading size="lg" mb={4}>
         Detalle de la venta

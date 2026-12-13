@@ -71,7 +71,7 @@ export const UserDetailPage = () => {
     transactions.filter((t) => t.status === status).length;
 
   return (
-    <Box p={{ base: 4, md: 6 }}>
+    <Box py={{ base: 4, md: 6 }}>
       <Button size={"xs"} float={"right"} onClick={() => navigate(-1)}>Volver</Button>
       
       <Heading size="lg" mb={4}>

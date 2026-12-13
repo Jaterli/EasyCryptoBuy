@@ -23,6 +23,7 @@ import { ColorModeButton } from "@/shared/components/ui/color-mode";
 import { useCompanyAuth } from "@/shared/context/CompanyAuthContext";
 import { FaBars } from "react-icons/fa";
 import { Logo } from "@/shared/components/Logo";
+import { PAGE_MAX_W, PAGE_PX } from "@/shared/layout";
 
 export function NavbarCompany() {
     const { logout, username } = useCompanyAuth();
@@ -108,13 +109,12 @@ export function NavbarCompany() {
     return (
         <Box 
             as="nav" 
-            px={{ base: 4, md: 8 }} 
             py={3} 
             position="sticky"
             top={0}
             zIndex="10"
         >
-            <Flex align="center" maxW="7xl" mx="auto">
+            <Flex align="center" maxW={PAGE_MAX_W} mx="auto" px={PAGE_PX}>
                 <NavLink to="/company/" aria-label="EasyCryptoBuy, panel de empresa">
                     <Logo suffix="Empresa" />
                 </NavLink>

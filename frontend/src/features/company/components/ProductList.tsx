@@ -155,7 +155,7 @@ export const ProductList: React.FC = () => {
   }, []);
 
   return (
-    <Box p={{ base: 3, md: 5 }}>
+    <Box py={{ base: 3, md: 5 }}>
       <Dialog.Root
         open={isDialogOpen}
         onOpenChange={(e) => {

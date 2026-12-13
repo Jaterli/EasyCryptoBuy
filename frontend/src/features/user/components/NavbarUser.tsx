@@ -22,6 +22,7 @@ import { FaShoppingCart, FaPlug, FaPowerOff, FaWallet, FaBars } from "react-icon
 import { useCart } from "../context/CartContext";
 import TruncateAddress from "@/shared/components/TruncatedAddress";
 import { Logo } from "@/shared/components/Logo";
+import { PAGE_MAX_W, PAGE_PX } from "@/shared/layout";
 
 export function Navbar() {
   const { address, isConnected, disconnectWallet } = useWallet();
@@ -239,13 +240,12 @@ export function Navbar() {
   return (
     <Box 
       as="nav" 
-      px={{ base: 4, md: 8 }}
       py={3}
       position="sticky"
       top={0}
       zIndex="10"
     >
-      <Flex align="center" maxW="7xl" mx="auto">
+      <Flex align="center" maxW={PAGE_MAX_W} mx="auto" px={PAGE_PX}>
         <NavLink to="/dashboard" aria-label="EasyCryptoBuy, inicio">
           <Logo />
         </NavLink>

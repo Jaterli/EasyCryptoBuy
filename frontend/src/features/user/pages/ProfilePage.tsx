@@ -135,7 +135,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <Box p={{ base: 4, md: 6 }} mb="6">
+    <Box py={{ base: 4, md: 6 }} mb="6">
       <Heading marginBottom="4">Perfil de Usuario</Heading>
 
         {/* Formulario de actualización */}

@@ -92,7 +92,7 @@ export const ProductCatalogPage = () => {
 
   if (isLoading) {
     return (
-      <Box p={{ base: 4, md: 6 }} maxW="1400px" mx="auto">
+      <Box py={{ base: 4, md: 6 }}>
         <Skeleton h="40px" w="280px" mb={8} borderRadius="md" />
         <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4 }} gap={6}>
           {Array.from({ length: 8 }).map((_, i) => (
@@ -113,7 +113,7 @@ export const ProductCatalogPage = () => {
   }
 
   return (
-    <Box p={{ base: 4, md: 6 }} maxW="1400px" mx="auto">
+    <Box py={{ base: 4, md: 6 }}>
       <Box mb={8}>
         <Heading as="h1" fontSize={{ base: "3xl", md: "4xl" }} mb={2}>Catálogo</Heading>
         <Text color="fg.muted">Todos los productos se pueden pagar con criptomonedas desde tu wallet.</Text>

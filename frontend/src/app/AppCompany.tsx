@@ -1,5 +1,5 @@
 import { Routes, Route } from "react-router-dom";
-import { Container, Box, Flex } from "@chakra-ui/react";
+import { Box, Flex } from "@chakra-ui/react";
 import { ProductList } from "@/features/company/components/ProductList";
 import { CompanyAuthProvider } from "@/shared/context/CompanyAuthContext";
 import RequireAdminAuth from "@/shared/context/RequireCompanyAuth";
@@ -14,6 +14,7 @@ import { CompanyUsersPage } from "@/features/company/pages/CompanyUsersPage";
 import { UserDetailPage } from "@/features/company/pages/CompanyUserDetailPage";
 import { TransactionDetail } from "@/features/company/components/TransactionDetail";
 import { OrderHistoryPage } from '@/features/company/pages/OrderHistoryPage';
+import { PAGE_MAX_W, PAGE_PX } from "@/shared/layout";
 
 export const AppCompany = () => {
 
@@ -22,7 +23,7 @@ export const AppCompany = () => {
       <Flex direction="column" minH="100vh">
       <NavbarCompany />
         <Box as="main" flex="1" py={{ base: 4, md: 8 }}>
-          <Container px={{ base: 0, md: 4, lg: 8 }} pb={4} maxW="7xl">
+          <Box maxW={PAGE_MAX_W} mx="auto" px={PAGE_PX} pb={4}>
             <Routes>
               <Route path="/company/" element={<RequireAdminAuth><CompanyDashboard/></RequireAdminAuth>} /> 
               <Route path="/company/company-login" element={<CompanyLoginPage />} /> 
@@ -34,7 +35,7 @@ export const AppCompany = () => {
               <Route path="/company/transaction-detail/:hash" element={<RequireAdminAuth><TransactionDetail /></RequireAdminAuth>} />               
               <Route path="*" element={<NotFoundPage />} />              
             </Routes>
-          </Container>
+          </Box>
         </Box>
         <Footer />
         </Flex>

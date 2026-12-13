@@ -511,7 +511,7 @@ export function Payment() {
   }
 
   return (
-    <Box p={{ base: 4, md: 5 }} maxW="1400px" mx="auto">
+    <Box py={{ base: 4, md: 5 }}>
       <Heading size="xl" mb={6}>
         Resumen de tu compra
       </Heading>

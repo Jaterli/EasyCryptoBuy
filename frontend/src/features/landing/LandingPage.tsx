@@ -9,6 +9,7 @@ import {
 } from "react-icons/fa";
 import { Logo } from "@/shared/components/Logo";
 import { ColorModeButton } from "@/shared/components/ui/color-mode";
+import { PAGE_MAX_W, PAGE_PX } from "@/shared/layout";
 
 const SECTION_BORDER = { borderTopWidth: "1px", borderColor: "var(--separator)" } as const;
 const ALT_BG = { base: "#F1F3FA", _dark: "#0E1428" };
@@ -101,7 +102,7 @@ function Panel({ children, ...rest }: React.ComponentProps<typeof Box>) {
 function Section({ id, alt, children }: { id?: string; alt?: boolean; children: React.ReactNode }) {
   return (
     <Box as="section" id={id} {...SECTION_BORDER} bg={alt ? ALT_BG : undefined} scrollMarginTop="72px">
-      <Box maxW="1200px" mx="auto" px={{ base: 5, md: 8 }} py={{ base: 16, md: 24 }}>
+      <Box maxW={PAGE_MAX_W} mx="auto" px={PAGE_PX} py={{ base: 16, md: 24 }}>
         {children}
       </Box>
     </Box>
@@ -203,7 +204,7 @@ export default function LandingPage() {
     <Box minH="100vh" bg="bg" color="fg">
       {/* Cabecera */}
       <Box as="header" position="sticky" top={0} zIndex={10} bg="var(--nav-bg-color)" backdropFilter="blur(10px)" borderBottomWidth="1px" borderColor="var(--separator)">
-        <Flex as="nav" bg="transparent" borderBottom="none" maxW="1200px" mx="auto" px={{ base: 5, md: 8 }} py={3} align="center" justify="space-between" gap={4} wrap="wrap">
+        <Flex as="nav" bg="transparent" borderBottom="none" maxW={PAGE_MAX_W} mx="auto" px={PAGE_PX} py={3} align="center" justify="space-between" gap={4} wrap="wrap">
           <RouterLink to="/" aria-label="EasyCryptoBuy, inicio">
             <Logo />
           </RouterLink>
@@ -226,9 +227,9 @@ export default function LandingPage() {
       <Flex
         as="section"
         id="top"
-        maxW="1200px"
+        maxW={PAGE_MAX_W}
         mx="auto"
-        px={{ base: 5, md: 8 }}
+        px={PAGE_PX}
         pt={{ base: 14, md: 24 }}
         pb={{ base: 16, md: 28 }}
         gap={{ base: 12, lg: 16 }}
@@ -414,7 +415,7 @@ export default function LandingPage() {
 
       {/* Llamada final */}
       <Box as="section" id="empezar" {...SECTION_BORDER}>
-        <Box maxW="1200px" mx="auto" px={{ base: 5, md: 8 }} py={{ base: 16, md: 24 }}>
+        <Box maxW={PAGE_MAX_W} mx="auto" px={PAGE_PX} py={{ base: 16, md: 24 }}>
           <Flex
             px={{ base: 7, md: 12 }}
             py={{ base: 10, md: 16 }}
@@ -448,7 +449,7 @@ export default function LandingPage() {
 
       {/* Pie */}
       <Box as="footer" {...SECTION_BORDER}>
-        <Flex maxW="1200px" mx="auto" px={{ base: 5, md: 8 }} py={8} gap={4} justify="space-between" wrap="wrap" fontSize="sm" color="fg.muted">
+        <Flex maxW={PAGE_MAX_W} mx="auto" px={PAGE_PX} py={8} gap={4} justify="space-between" wrap="wrap" fontSize="sm" color="fg.muted">
           <Text>© {new Date().getFullYear()} EasyCryptoBuy · Proyecto personal de pagos en cripto para e-commerce</Text>
           <HStack gap={6} wrap="wrap">
             <Link href="#tiendas">Para tiendas</Link>

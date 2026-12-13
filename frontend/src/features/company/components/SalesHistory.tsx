@@ -127,7 +127,7 @@ export function SalesHistory() {
   });
 
   return (
-    <Box p={{ base: 3, md: 5 }}>
+    <Box py={{ base: 3, md: 5 }}>
       <Heading size="lg" mb={6}>Historial de Transacciones</Heading>
       
       <Box mb={6}>

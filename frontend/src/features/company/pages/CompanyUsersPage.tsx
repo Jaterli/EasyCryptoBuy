@@ -64,7 +64,7 @@ export const CompanyUsersPage: React.FC = () => {
   }, []);
 
   return (
-    <Box p={{ base: 3, md: 5 }}>
+    <Box py={{ base: 3, md: 5 }}>
       <Heading size="xl" fontSize={{ base: "lg", md: "xl" }} mb={4}>
         Usuarios registrados
       </Heading>

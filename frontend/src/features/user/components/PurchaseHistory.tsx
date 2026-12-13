@@ -59,7 +59,7 @@ export function PurchaseHistory() {
   const totalPages = Math.ceil(transactions.length / itemsPerPage);
 
    return (
-    <Box p={{ base: 3, md: 6 }}>
+    <Box py={{ base: 3, md: 6 }}>
 
       <Heading marginBottom="4">Historial de compras. Wallet: {address ? <TruncateAddress address={address} /> : "No conectada"}</Heading>
             

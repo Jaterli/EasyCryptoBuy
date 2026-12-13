@@ -48,7 +48,7 @@ export function CompanyDashboard() {
   }
 
   return (
-    <Box p={{ base: 3, md: 5 }}>
+    <Box py={{ base: 3, md: 5 }}>
       <Box mb={6}>
         <Heading as="h1" fontSize={{ base: "2xl", md: "3xl" }} mb={1}>Panel de la tienda</Heading>
         <Text color="fg.muted">Ventas, clientes e inventario de un vistazo.</Text>
