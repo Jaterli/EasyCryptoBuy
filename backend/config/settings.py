@@ -79,6 +79,12 @@ CSRF_COOKIE_SECURE = True
 SECURE_SSL_REDIRECT = False  # El reverse proxy maneja la redirección
 
 
+# ========== RATE LIMITING ==========
+# Proxies inversos de confianza delante de Django (en producción, el que termina el SSL).
+# Ajústalo si hay más de uno (p. ej. Cloudflare + nginx = 2).
+TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "1" if ENVIRONMENT == "production" else "0"))
+RATELIMIT_IP_META_KEY = "config.client_ip.get_client_ip"
+
 # ========== STATIC & MEDIA ==========
 STATIC_URL = '/static/'
 STATIC_ROOT = '/app/staticfiles'

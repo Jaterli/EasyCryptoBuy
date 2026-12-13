@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.models import User
+from django.db.models import F
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
@@ -308,3 +309,40 @@ class CompanyDashboardPermissionTests(TestCase):
         staff = User.objects.create_user(username="admin", password="x", is_staff=True)
         client.force_authenticate(user=staff)
         self.assertEqual(client.get("/api/company/company-dashboard").status_code, 200)
+
+
+@override_settings(WEB3_PROVIDER="http://rpc.test", TOKEN_ADDRESSES=TOKENS, PAYMENT_PRICE_TOLERANCE="0.02")
+class StockReservationTests(PaymentViewsTestBase):
+    def register(self, quantity):
+        return self.client.post("/api/payments/register-transaction", {
+            "wallet_address": WALLET, "amount": str(10 * quantity), "token": "USDC",
+            "cart_items": [{"product_id": self.product.id, "quantity": quantity}],
+        }, format="json")
+
+    @patch("payments.views.get_token_price_usd", return_value=1.0)
+    def test_reserves_stock(self, _):
+        self.assertEqual(self.register(2).status_code, 200)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock_quantity, 3)
+
+    def test_stock_sold_meanwhile_is_not_oversold(self):
+        """Otra compra se lleva el stock entre la comprobación inicial y la reserva."""
+        def sell_out_meanwhile(_token):
+            Product.objects.filter(id=self.product.id).update(stock_quantity=1)
+            return 1.0
+
+        with patch("payments.views.get_token_price_usd", side_effect=sell_out_meanwhile):
+            response = self.register(2)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Disponible: 1", response.json()["message"])
+        self.assertEqual(Transaction.objects.count(), 0)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock_quantity, 1)
+
+    @patch("payments.views.get_token_price_usd", return_value=1.0)
+    def test_deleting_pending_order_restores_stock(self, _):
+        tx_id = self.register(2).json()["transaction_id"]
+        Product.objects.filter(id=self.product.id).update(stock_quantity=F("stock_quantity") - 1)  # otra venta
+        self.assertEqual(self.client.delete(f"/api/payments/delete-transaction/{tx_id}").status_code, 200)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock_quantity, 4)  # 5 - 2 - 1 + 2

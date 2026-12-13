@@ -11,6 +11,7 @@ export interface WalletContextType {
   isLoading: boolean;
   checkWalletRegistration: () => Promise<void>;
   authenticate: () => Promise<boolean>;
+  startSession: (accessToken: string, refreshToken: string) => void;
   disconnectWallet: () => void;
 }
 
@@ -61,6 +62,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setIsLoading(false);
     }
   }, [address, authenticateWallet]);
+
+  // Inicia sesión con tokens ya emitidos por el backend (p. ej. al registrar la wallet)
+  const startSession = useCallback((accessToken: string, refreshToken: string) => {
+    localStorage.setItem('userToken', accessToken);
+    localStorage.setItem('userRefreshToken', refreshToken);
+    setIsWalletRegistered(true);
+    setIsAuthenticated(true);
+  }, []);
 
   const disconnectWallet = useCallback(() => {
     disconnect();
@@ -128,6 +137,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         isLoading,
         checkWalletRegistration,
         authenticate,
+        startSession,
         disconnectWallet
       }}
     >

@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { toaster } from "@/shared/components/ui/toaster";
 import { useWallet } from "@/features/user/hooks/useWallet";
 import { axiosUserAPI } from "@/features/user/services/userApi";
+import { useWalletAuth } from "@/features/user/auth/WalletAuthService";
 
 interface FormData {
   name: string;
@@ -9,7 +10,8 @@ interface FormData {
 }
 
 export function useRegisterWallet() {
-  const { address, authenticate } = useWallet();
+  const { address, authenticate, startSession } = useWallet();
+  const { signWalletMessage } = useWalletAuth();
 
   const registerWallet = useCallback(async (formData: FormData) => {
     if (!address) {
@@ -23,15 +25,26 @@ export function useRegisterWallet() {
     }
 
     try {
+      // La firma demuestra que quien registra controla la wallet
+      const { message, signature } = await signWalletMessage(address, "register");
+
       const response = await axiosUserAPI.registerWallet({
         wallet_address: address,
         name: formData.name,
         email: formData.email,
+        signature,
+        message,
       });
 
-      if (response.success) {       
-        // Autenticar automáticamente después del registro
-        const authResult = await authenticate();
+      if (response.success) {
+        // El backend devuelve ya la sesión: no hace falta una segunda firma
+        let authResult = false;
+        if (response.access_token && response.refresh_token) {
+          startSession(response.access_token, response.refresh_token);
+          authResult = true;
+        } else {
+          authResult = await authenticate();
+        }
         
         toaster.create({
           title: "Registro exitoso",
@@ -63,7 +76,7 @@ export function useRegisterWallet() {
       });
       return { success: false };
     }
-  }, [address, authenticate]);
+  }, [address, authenticate, startSession, signWalletMessage]);
 
   return { registerWallet };
 }

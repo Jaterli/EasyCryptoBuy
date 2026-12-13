@@ -15,7 +15,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from users.models import UserProfile
 from .serializers import OrderItemSerializer, TransactionSerializer
-from django.db import transaction
+from django.db import IntegrityError, transaction
+from django.db.models import F
 import logging
 from ._services.coingecko import CoinGeckoServiceError, get_token_price_usd
 from .verification import TOKEN_DECIMALS, expected_token_address, verify_receipt
@@ -43,6 +44,11 @@ def _get_own_transaction(request, **lookup):
     if not wallet:
         raise Transaction.DoesNotExist
     return Transaction.objects.get(wallet_address__iexact=wallet, **lookup)
+
+
+class _InsufficientStock(Exception):
+    def __init__(self, product):
+        self.product = product
 
 
 def _forbidden_wallet():
@@ -92,7 +98,7 @@ def register_transaction(request):
         return Response({"success": False, "message": "Hay una transacción pendiente para esta wallet."}, status=409)
 
     try:
-        profile = UserProfile.objects.get(wallet_address=wallet_address)
+        profile = UserProfile.objects.get(wallet_address__iexact=wallet_address)
     except UserProfile.DoesNotExist:
         return Response({"success": False, "message": "Usuario no encontrado"}, status=404)
 
@@ -143,33 +149,46 @@ def register_transaction(request):
             "expected_amount": str(expected_amount.quantize(Decimal(10) ** -TOKEN_DECIMALS[token])),
         }, status=400)
 
-    # Crear transacción y OrderItems
-    with transaction.atomic():
-        tx = Transaction.objects.create(
-            wallet_address=wallet_address,
-            amount=amount,
-            amount_usd=total_usd,
-            transaction_hash=transaction_hash,
-            token=token,
-            status='pending',
-        )
-        
-        # Crear OrderItems y actualizar stock
-        for item in products_to_buy:
-            product = item['product']
-            quantity = item['quantity']
-            
-            OrderItem.objects.create(
-                transaction=tx,
-                product=product,
-                quantity=quantity,
-                price_at_sale=product.amount_usd,
-                status='pending'
+    # Crear transacción y OrderItems, reservando el stock de forma atómica
+    try:
+        with transaction.atomic():
+            tx = Transaction.objects.create(
+                wallet_address=wallet_address,
+                amount=amount,
+                amount_usd=total_usd,
+                transaction_hash=transaction_hash,
+                token=token,
+                status='pending',
             )
-            
-            # Actualizar stock
-            product.stock_quantity = max(product.stock_quantity - quantity, 0)
-            product.save()
+
+            for item in products_to_buy:
+                product = item['product']
+                quantity = item['quantity']
+
+                # Descuento condicional en la base de datos: solo si queda stock suficiente.
+                # Así dos compras simultáneas no pueden vender más unidades de las que hay.
+                reserved = Product.objects.filter(
+                    id=product.id, stock_quantity__gte=quantity
+                ).update(stock_quantity=F('stock_quantity') - quantity)
+                if not reserved:
+                    raise _InsufficientStock(product)
+
+                OrderItem.objects.create(
+                    transaction=tx,
+                    product=product,
+                    quantity=quantity,
+                    price_at_sale=product.amount_usd,
+                    status='pending'
+                )
+    except _InsufficientStock as e:
+        available = Product.objects.filter(id=e.product.id).values_list('stock_quantity', flat=True).first() or 0
+        return Response({
+            "success": False,
+            "message": f"Stock insuficiente para {e.product.name}. Disponible: {available}"
+        }, status=400)
+    except IntegrityError:
+        # Otra petición de la misma wallet creó un pedido pendiente a la vez
+        return Response({"success": False, "message": "Hay una transacción pendiente para esta wallet."}, status=409)
 
     return Response({
         "success": True,
@@ -263,10 +282,10 @@ def delete_transaction(request, transaction_id):
             # Reponer el stock de cada producto
             items_restored = 0
             for order_item in order_items:
-                product = order_item.product
-                # Restaurar la cantidad que se había descontado
-                product.stock_quantity += order_item.quantity
-                product.save()
+                # Restaurar la cantidad que se había descontado (incremento atómico)
+                Product.objects.filter(id=order_item.product_id).update(
+                    stock_quantity=F('stock_quantity') + order_item.quantity
+                )
                 items_restored += 1
                        
             # Eliminar la transacción (esto eliminará los OrderItems por CASCADE)

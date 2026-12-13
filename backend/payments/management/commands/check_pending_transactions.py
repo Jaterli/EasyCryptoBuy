@@ -5,6 +5,8 @@ from datetime import timedelta
 from web3 import AsyncWeb3, WebSocketProvider
 from django.conf import settings
 from payments.models import Transaction, OrderItem
+from company.models import Product
+from django.db.models import F
 from payments.verification import verify_receipt
 import asyncio
 import json
@@ -125,14 +127,14 @@ class Command(BaseCommand):
                     # Reponer el stock de cada producto
                     items_restored = 0
                     for order_item in order_items:
-                        product = order_item.product
-                        # Restaurar la cantidad que se había descontado
-                        product.stock_quantity += order_item.quantity
-                        product.save()
-                        
+                        # Restaurar la cantidad que se había descontado (incremento atómico)
+                        Product.objects.filter(id=order_item.product_id).update(
+                            stock_quantity=F('stock_quantity') + order_item.quantity
+                        )
+
                         # Marcar OrderItem como cancelled
                         order_item.status = 'cancelled'
-                        order_item.save()
+                        order_item.save(update_fields=['status'])
                         items_restored += 1
                     
                     # Marcar la transacción como failed

@@ -112,15 +112,15 @@ export const axiosUserAPI = {
     }),
   
   registerWallet: async (
-    payload: { wallet_address: string; name: string; email: string }
-  ): Promise<{ success: boolean; message?: string; error?: string }> => {
+    payload: { wallet_address: string; name: string; email: string; signature: string; message: string }
+  ): Promise<{ success: boolean; message?: string; error?: string; access_token?: string; refresh_token?: string }> => {
     try {
       const { data } = await axios.post(`${API_PATHS.users}/register-wallet`, payload);
       return  data;
     } catch (err) {
       let errorMessage = 'Error de red o del servidor';
       if (axios.isAxiosError(err)) {
-        errorMessage = err.response?.data?.message || err.message;
+        errorMessage = err.response?.data?.error || err.response?.data?.message || err.message;
       } else if (err instanceof Error) {
         errorMessage = err.message;
       }
