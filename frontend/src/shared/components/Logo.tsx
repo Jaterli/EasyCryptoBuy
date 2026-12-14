@@ -8,12 +8,10 @@ interface LogoProps {
 export function Logo({ suffix }: LogoProps) {
   return (
     <HStack gap={2.5}>
-      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <rect x="1" y="1" width="30" height="30" rx="8" stroke="var(--accent-color)" strokeWidth="2" />
-        <path d="M10 12h12M10 16h8M10 20h12" stroke="var(--accent-color)" strokeWidth="2" strokeLinecap="round" />
-      </svg>
+      <img src="/logo-icon.png" width={30} height={30} alt="" style={{ display: "block" }} />
       <Text as="span" fontFamily="heading" fontWeight="700" fontSize="lg" letterSpacing="-0.01em">
-        EasyCryptoBuy
+        {/* Como en el logo: "Easy" en azul */}
+        <Text as="span" color={{ base: "#1D4ED8", _dark: "#60A5FA" }}>Easy</Text>CryptoBuy
       </Text>
       {suffix && (
         <Text

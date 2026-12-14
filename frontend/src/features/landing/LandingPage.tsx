@@ -1,7 +1,7 @@
 // LandingPage.tsx: página de presentación de EasyCryptoBuy para tiendas online
 import { useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
-import { Box, Button, Flex, Heading, HStack, Link, SimpleGrid, Text, VStack } from "@chakra-ui/react";
+import { Box, Button, Flex, Heading, HStack, Image, Link, SimpleGrid, Text, VStack } from "@chakra-ui/react";
 import { IconType } from "react-icons";
 import {
   FaBoxes, FaChartLine, FaCheck, FaClock, FaCoins, FaExpandArrowsAlt, FaFileInvoice, FaFlask, FaKey,
@@ -321,7 +321,20 @@ export default function LandingPage() {
           </Text>
         </VStack>
         <Flex flex="1" minW={0} justify="center" w="full">
-          <CheckoutCard />
+          <Image
+            src="/hero.webp"
+            alt="Bolsa de la compra con el logo de Ethereum rodeada de ETH, USDT y USDC, un pago verificado on-chain y su factura en PDF"
+            width={1200}
+            height={900}
+            w="full"
+            maxW="560px"
+            h="auto"
+            borderRadius="24px"
+            borderWidth="1px"
+            borderColor="var(--card-border-color)"
+            boxShadow={{ base: "0 24px 60px rgba(20, 26, 46, 0.12)", _dark: "0 30px 80px rgba(0, 0, 0, 0.45)" }}
+            fetchPriority="high"
+          />
         </Flex>
       </Flex>
 
@@ -449,29 +462,33 @@ export default function LandingPage() {
 
       {/* Tokens */}
       <Section id="tokens">
-        <VStack gap={10}>
+        <Flex direction={{ base: "column", lg: "row" }} gap={{ base: 12, lg: 16 }} align={{ base: "stretch", lg: "center" }}>
+        <VStack align="flex-start" gap={8} flex="1" minW={0}>
           <SectionTitle
-            center
             eyebrow="Tokens y redes"
             title="Tus clientes pagan con lo que ya tienen en su wallet."
             body="El contrato acepta hoy ETH, USDT, USDC y LINK, y puede ampliarse fácilmente a otros tokens ERC-20. El precio en USD se convierte al token elegido en el momento del pago."
           />
-          <Flex wrap="wrap" justify="center" gap={4}>
+          <Flex wrap="wrap" gap={3}>
             {ACCEPTED_TOKENS.map((t) => (
-              <Box key={t.sym} minW="150px" px={7} py={5} borderWidth="1px" borderColor="var(--card-border-color)" borderRadius="16px" textAlign="left">
+              <Box key={t.sym} minW="130px" px={6} py={4} borderWidth="1px" borderColor="var(--card-border-color)" borderRadius="16px" textAlign="left">
                 <Text fontFamily="heading" fontSize="2xl" fontWeight="700">{t.sym}</Text>
                 <Text fontSize="sm" color="fg.muted">{t.name}</Text>
               </Box>
             ))}
-            <Box minW="150px" px={7} py={5} borderWidth="1px" borderStyle="dashed" borderColor="var(--border-color)" borderRadius="16px" textAlign="left">
+            <Box minW="130px" px={6} py={4} borderWidth="1px" borderStyle="dashed" borderColor="var(--border-color)" borderRadius="16px" textAlign="left">
               <Text fontFamily="heading" fontSize="2xl" fontWeight="700" color="brand.fg">ERC-20</Text>
               <Text fontSize="sm" color="fg.muted">ampliable a otros</Text>
             </Box>
           </Flex>
-          <Text fontFamily="mono" fontSize="sm" color="fg.muted" textAlign="center">
+          <Text fontFamily="mono" fontSize="sm" color="fg.muted">
             React · Chakra UI · Wagmi + Viem · Django REST · PostgreSQL · Web3.py · Solidity
           </Text>
         </VStack>
+        <Flex flex="1" minW={0} justify="center" w="full">
+          <CheckoutCard />
+        </Flex>
+        </Flex>
       </Section>
 
       {/* Llamada final */}
