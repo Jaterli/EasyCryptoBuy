@@ -28,7 +28,7 @@ const STORE_FEATURES: Feature[] = [
 const CLIENT_FEATURES: Feature[] = [
   { icon: FaThLarge, title: "Catálogo de productos", body: "Imágenes y descripciones detalladas de cada artículo." },
   { icon: FaShoppingCart, title: "Carrito persistente", body: "Lo que añades sigue ahí cuando vuelves." },
-  { icon: FaCoins, title: "Pagos con criptomonedas", body: "ETH, USDT, USDC y otros tokens ERC-20." },
+  { icon: FaCoins, title: "Pagos con criptomonedas", body: "ETH, USDT, USDC y LINK, ampliable a otros tokens ERC-20." },
   { icon: FaClock, title: "Su propio panel", body: "Historial de pedidos y transacciones en un solo sitio." },
   { icon: FaKey, title: "Acceso con su wallet", body: "Autenticación mediante firma criptográfica." },
 ];
@@ -72,6 +72,9 @@ const TOKENS = [
   { sym: "USDT", name: "Tether" },
   { sym: "USDC", name: "USD Coin" },
 ];
+
+// Tokens que acepta hoy el contrato (el selector del carrito de ejemplo muestra los tres primeros)
+const ACCEPTED_TOKENS = [...TOKENS, { sym: "LINK", name: "Chainlink" }];
 
 // Carrito de ejemplo con productos de la tienda demo
 const DEMO_CART = [
@@ -283,7 +286,7 @@ export default function LandingPage() {
             Acepta pagos en cripto en tu tienda online.
           </Heading>
           <Text fontSize={{ base: "md", md: "lg" }} color="fg.muted" maxW="540px">
-            Tus clientes pagan con ETH, USDT, USDC u otros tokens ERC-20 desde su wallet. Cada pago se verifica on-chain
+            Tus clientes pagan con ETH, USDT, USDC o LINK desde su wallet. Cada pago se verifica on-chain
             antes de confirmar el pedido y llega al panel de la tienda con su factura en PDF.
           </Text>
           <HStack
@@ -451,10 +454,10 @@ export default function LandingPage() {
             center
             eyebrow="Tokens y redes"
             title="Tus clientes pagan con lo que ya tienen en su wallet."
-            body="El precio en USD se convierte al token elegido en el momento del pago."
+            body="El contrato acepta hoy ETH, USDT, USDC y LINK, y puede ampliarse fácilmente a otros tokens ERC-20. El precio en USD se convierte al token elegido en el momento del pago."
           />
           <Flex wrap="wrap" justify="center" gap={4}>
-            {TOKENS.map((t) => (
+            {ACCEPTED_TOKENS.map((t) => (
               <Box key={t.sym} minW="150px" px={7} py={5} borderWidth="1px" borderColor="var(--card-border-color)" borderRadius="16px" textAlign="left">
                 <Text fontFamily="heading" fontSize="2xl" fontWeight="700">{t.sym}</Text>
                 <Text fontSize="sm" color="fg.muted">{t.name}</Text>
@@ -462,7 +465,7 @@ export default function LandingPage() {
             ))}
             <Box minW="150px" px={7} py={5} borderWidth="1px" borderStyle="dashed" borderColor="var(--border-color)" borderRadius="16px" textAlign="left">
               <Text fontFamily="heading" fontSize="2xl" fontWeight="700" color="brand.fg">ERC-20</Text>
-              <Text fontSize="sm" color="fg.muted">y otros tokens</Text>
+              <Text fontSize="sm" color="fg.muted">ampliable a otros</Text>
             </Box>
           </Flex>
           <Text fontFamily="mono" fontSize="sm" color="fg.muted" textAlign="center">
