@@ -4,8 +4,8 @@ import { Link as RouterLink } from "react-router-dom";
 import { Box, Button, Flex, Heading, HStack, Link, SimpleGrid, Text, VStack } from "@chakra-ui/react";
 import { IconType } from "react-icons";
 import {
-  FaBoxes, FaChartLine, FaCheck, FaClock, FaCoins, FaFileInvoice, FaKey,
-  FaShoppingCart, FaTags, FaThLarge, FaUsers,
+  FaBoxes, FaChartLine, FaCheck, FaClock, FaCoins, FaExpandArrowsAlt, FaFileInvoice, FaFlask, FaKey,
+  FaPlug, FaShieldAlt, FaShoppingCart, FaTags, FaThLarge, FaUsers,
 } from "react-icons/fa";
 import { Logo } from "@/shared/components/Logo";
 import { ColorModeButton } from "@/shared/components/ui/color-mode";
@@ -33,6 +33,24 @@ const CLIENT_FEATURES: Feature[] = [
   { icon: FaKey, title: "Acceso con su wallet", body: "Autenticación mediante firma criptográfica." },
 ];
 
+const DEMO_POINTS: Feature[] = [
+  {
+    icon: FaShieldAlt,
+    title: "Lo importante: pagos y seguridad",
+    body: "Firma con la wallet en lugar de contraseñas, verificación on-chain de cada pago (contrato, pedido, wallet, token e importe) y permisos para que cada cliente solo acceda a lo suyo.",
+  },
+  {
+    icon: FaPlug,
+    title: "Integrable en otras tiendas",
+    body: "El sistema de pagos con cripto (smart contract, verificación y confirmación de pedidos) puede integrarse en otra tienda online que ya exista.",
+  },
+  {
+    icon: FaExpandArrowsAlt,
+    title: "O escalar esta tienda",
+    body: "También se puede partir de esta tienda y ampliarla y adaptarla a las necesidades de cada negocio: catálogo, envíos, más tokens o más redes.",
+  },
+];
+
 const STEPS = [
   { title: "Conecta tu wallet", body: "MetaMask o cualquier wallet compatible, en Mainnet o Sepolia." },
   { title: "Firma para entrar", body: "Una firma criptográfica verifica tu identidad. Sin contraseñas que robar." },
@@ -41,13 +59,13 @@ const STEPS = [
 ];
 
 const SECURITY = [
-  { title: "JWT con refresh", body: "Sesiones cortas que se renuevan solas." },
-  { title: "Firma criptográfica", body: "La wallet es la identidad del cliente." },
-  { title: "Rate limiting", body: "Freno a los ataques de fuerza bruta." },
-  { title: "Validación on-chain", body: "Nada se confirma sin la transacción." },
-  { title: "Anti-XSS", body: "Entradas saneadas en cliente y servidor." },
-  { title: "CORS estricto", body: "Solo orígenes autorizados hablan con la API." },
-];
+  { title: "Verificación on-chain", body: "Un pedido solo se confirma si el pago es de su contrato, de ese pedido, de la wallet del cliente, con su token y por el importe completo." },
+  { title: "Importe calculado en el servidor", body: "El backend calcula cuántos tokens cubren el pedido con su propio precio y rechaza importes inferiores." },
+  { title: "Firma con nonce de un solo uso", body: "Registro e inicio de sesión firmando con la wallet: el nonce se usa una vez y el mensaje caduca a los 2 minutos." },
+  { title: "Cada cliente, solo lo suyo", body: "Pedidos, detalles y facturas solo son accesibles para la wallet que los creó." },
+  { title: "Límite de peticiones por IP", body: "Freno a los ataques de fuerza bruta en el registro y el inicio de sesión." },
+  { title: "Sesiones JWT cortas", body: "Tokens de acceso de 15 minutos que se renuevan con un token de refresco." },
+]
 
 const TOKENS = [
   { sym: "ETH", name: "Ether" },
@@ -65,11 +83,25 @@ const DEMO_CART = [
 const formatUSD = (value: number) =>
   new Intl.NumberFormat("es-ES", { style: "currency", currency: "USD" }).format(value);
 
-const CONTRACT_SNIPPET = `function processPayment(uint256 txId, uint256 nonce)
-  external payable {
-  require(!usedNonces[nonce], "Nonce already used");
-  usedNonces[nonce] = true;
-  emit PaymentReceived(msg.sender, msg.value, txId);
+// Fragmento del contrato real (frontend/src/contracts/PaymentContract.sol)
+const CONTRACT_SNIPPET = `function payETH(uint256 transactionId) external payable {
+  require(msg.value > 0, "Amount must be > 0");
+  emit PaymentReceived(
+    msg.sender, msg.value, address(0), "ETH", transactionId
+  );
+}
+
+function _processPayment(
+  address token, uint256 amount,
+  string memory currency, uint256 transactionId
+) private {
+  require(amount > 0, "Amount must be > 0");
+  IERC20(token).safeTransferFrom(
+    msg.sender, address(this), amount
+  );
+  emit PaymentReceived(
+    msg.sender, amount, token, currency, transactionId
+  );
 }`;
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -118,7 +150,7 @@ function CheckoutCard() {
     <Box
       w="full"
       maxW="440px"
-      p={7}
+      p={{ base: 5, sm: 7 }}
       borderRadius="20px"
       borderWidth="1px"
       borderColor="var(--card-border-color)"
@@ -126,9 +158,9 @@ function CheckoutCard() {
       boxShadow={{ base: "0 24px 60px rgba(20, 26, 46, 0.12)", _dark: "0 30px 80px rgba(0, 0, 0, 0.45)" }}
     >
       <VStack align="stretch" gap={5}>
-        <Flex justify="space-between" align="center">
+        <Flex justify="space-between" align="center" gap={3}>
           <Heading as="h3" fontSize="lg" fontWeight="600">Carrito de ejemplo</Heading>
-          <Text fontFamily="mono" fontSize="sm" color="fg.muted">0x71C…9A3f</Text>
+          <Text fontFamily="mono" fontSize="sm" color="fg.muted" whiteSpace="nowrap" flexShrink={0}>0x71C…9A3f</Text>
         </Flex>
 
         <VStack align="stretch" gap={3}>
@@ -205,20 +237,25 @@ export default function LandingPage() {
     <Box minH="100vh" bg="bg" color="fg">
       {/* Cabecera */}
       <Box as="header" position="sticky" top={0} zIndex={10} bg="var(--nav-bg-color)" backdropFilter="blur(10px)" borderBottomWidth="1px" borderColor="var(--separator)">
-        <Flex as="nav" bg="transparent" borderBottom="none" maxW={PAGE_MAX_W} mx="auto" px={PAGE_PX} py={3} align="center" justify="space-between" gap={4} wrap="wrap">
+        <Flex as="nav" bg="transparent" borderBottom="none" maxW={PAGE_MAX_W} mx="auto" px={PAGE_PX} py={3} align="center" justify="space-between" gap={{ base: 2, md: 4 }}>
           <RouterLink to="/" aria-label="EasyCryptoBuy, inicio">
             <Logo />
           </RouterLink>
-          <HStack gap={{ base: 3, md: 6 }} fontSize="sm" wrap="wrap">
+          <HStack gap={{ base: 1, md: 6 }} fontSize="sm" flexShrink={0}>
             <HStack gap={6} display={{ base: "none", md: "flex" }} color="fg.muted">
-              <Link href="#tiendas" _hover={{ color: "fg" }}>Para tiendas</Link>
+              <Link href="#demo" _hover={{ color: "fg" }}>La demo</Link>
               <Link href="#como" _hover={{ color: "fg" }}>Cómo funciona</Link>
               <Link href="#funciones" _hover={{ color: "fg" }}>Funciones</Link>
               <Link href="#seguridad" _hover={{ color: "fg" }}>Seguridad</Link>
             </HStack>
             <ColorModeButton />
-            <Button asChild borderRadius="lg">
-              <RouterLink to="/dashboard">Probar la tienda demo</RouterLink>
+            <Button asChild borderRadius="lg" size={{ base: "sm", md: "md" }}>
+              <RouterLink to="/dashboard" aria-label="Probar la tienda demo">
+                {/* Texto más corto en móvil para que la cabecera quepa en una fila */}
+                <Box as="span" display={{ base: "none", md: "inline" }}>Probar la tienda demo</Box>
+                <Box as="span" display={{ base: "inline", md: "none" }} css={{ "@media (max-width: 359px)": { display: "none" } }}>Tienda demo</Box>
+                <Box as="span" display="none" css={{ "@media (max-width: 359px)": { display: "inline" } }}>Demo</Box>
+              </RouterLink>
             </Button>
           </HStack>
         </Flex>
@@ -246,10 +283,28 @@ export default function LandingPage() {
             Acepta pagos en cripto en tu tienda online.
           </Heading>
           <Text fontSize={{ base: "md", md: "lg" }} color="fg.muted" maxW="540px">
-            Una plataforma de e-commerce lista para cualquier tienda: subes tu catálogo y tus clientes pagan con ETH,
-            USDT, USDC u otros tokens ERC-20 desde su wallet. Cada pago se verifica on-chain y llega a tu panel con su
-            factura en PDF.
+            Tus clientes pagan con ETH, USDT, USDC u otros tokens ERC-20 desde su wallet. Cada pago se verifica on-chain
+            antes de confirmar el pedido y llega al panel de la tienda con su factura en PDF.
           </Text>
+          <HStack
+            align="flex-start"
+            gap={3}
+            px={4}
+            py={3}
+            maxW="540px"
+            borderRadius="lg"
+            borderWidth="1px"
+            borderColor="var(--card-border-color)"
+            bg="brand.subtle"
+            fontSize="sm"
+          >
+            <Box color="brand.fg" pt="3px" flexShrink={0}><FaFlask aria-hidden="true" /></Box>
+            <Text>
+              <b>Esto es una tienda demo</b>, minimalista a propósito: lo importante del proyecto no es la tienda, sino
+              la integración de los pagos con cripto y la seguridad que los rodea.{" "}
+              <Link href="#demo" color="brand.fg" fontWeight="500">Saber más</Link>
+            </Text>
+          </HStack>
           <Flex gap={3} wrap="wrap">
             <Button asChild size="lg" borderRadius="lg">
               <RouterLink to="/dashboard">Probar la tienda demo</RouterLink>
@@ -267,27 +322,24 @@ export default function LandingPage() {
         </Flex>
       </Flex>
 
-      {/* Para cualquier tienda */}
-      <Section id="tiendas">
+      {/* Sobre esta demo */}
+      <Section id="demo">
         <VStack align="stretch" gap={12}>
           <SectionTitle
-            eyebrow="Para cualquier tienda"
-            title="Tú pones los productos. La plataforma se encarga del cobro."
-            body="EasyCryptoBuy no está pensada para un sector concreto: sirve igual para una ferretería, una tienda de moda o una de productos digitales."
+            eyebrow="Sobre esta demo"
+            title="Una tienda sencilla para centrarse en lo que importa: los pagos en cripto."
+            body="La tienda es deliberadamente minimalista. No pretende ser un e-commerce completo: sirve para demostrar, de principio a fin, cómo integrar pagos con criptomonedas de forma segura en una tienda online."
           />
           <SimpleGrid columns={{ base: 1, md: 3 }} gap={5}>
-            <Panel>
-              <Heading as="h3" fontSize="lg" fontWeight="600" mb={2}>Tu catálogo, tus reglas</Heading>
-              <Text color="fg.muted" fontSize="sm">Productos con categorías, imágenes y stock, gestionados desde tu panel de empresa.</Text>
-            </Panel>
-            <Panel>
-              <Heading as="h3" fontSize="lg" fontWeight="600" mb={2}>Precios en USD, cobro en cripto</Heading>
-              <Text color="fg.muted" fontSize="sm">Fijas el precio en dólares y se convierte al token que elija el cliente al pagar.</Text>
-            </Panel>
-            <Panel>
-              <Heading as="h3" fontSize="lg" fontWeight="600" mb={2}>Sin intermediarios</Heading>
-              <Text color="fg.muted" fontSize="sm">El pago va al smart contract y queda registrado on-chain, sin pasarelas de terceros.</Text>
-            </Panel>
+            {DEMO_POINTS.map(({ icon: IconComp, title, body }) => (
+              <Panel key={title}>
+                <Flex w="44px" h="44px" mb={4} align="center" justify="center" borderRadius="lg" bg="brand.subtle" color="brand.fg">
+                  <IconComp aria-hidden="true" />
+                </Flex>
+                <Heading as="h3" fontSize="lg" fontWeight="600" mb={2}>{title}</Heading>
+                <Text color="fg.muted" fontSize="sm">{body}</Text>
+              </Panel>
+            ))}
           </SimpleGrid>
         </VStack>
       </Section>
@@ -313,8 +365,10 @@ export default function LandingPage() {
         <VStack align="stretch" gap={10}>
           <Flex justify="space-between" align={{ base: "flex-start", md: "flex-end" }} gap={6} wrap="wrap">
             <SectionTitle eyebrow="Funciones" title="Una plataforma, dos lados del mostrador." />
-            <HStack role="group" aria-label="Elegir público" p={1} gap={1} borderWidth="1px" borderColor="var(--card-border-color)" borderRadius="xl" bg="bg.panel">
+            <HStack role="group" aria-label="Elegir público" p={1} gap={1} borderWidth="1px" borderColor="var(--card-border-color)" borderRadius="xl" bg="bg.panel" w={{ base: "full", md: "auto" }}>
               <Button
+                flex={{ base: 1, md: "none" }}
+                px={{ base: 2, md: 4 }}
                 variant={audience === "store" ? "solid" : "ghost"}
                 aria-pressed={audience === "store"}
                 onClick={() => setAudience("store")}
@@ -323,6 +377,8 @@ export default function LandingPage() {
                 Para tu tienda
               </Button>
               <Button
+                flex={{ base: 1, md: "none" }}
+                px={{ base: 2, md: 4 }}
                 variant={audience === "clients" ? "solid" : "ghost"}
                 aria-pressed={audience === "clients"}
                 onClick={() => setAudience("clients")}
@@ -352,12 +408,13 @@ export default function LandingPage() {
 
       {/* Seguridad */}
       <Section id="seguridad" alt>
-        <Flex gap={{ base: 10, lg: 14 }} direction={{ base: "column", lg: "row" }} align="flex-start">
-          <VStack align="stretch" gap={6} flex="1" minW={0}>
+        {/* En columna, align="stretch": si no, el <pre> fija el ancho de la columna y desborda */}
+        <Flex gap={{ base: 10, lg: 14 }} direction={{ base: "column", lg: "row" }} align={{ base: "stretch", lg: "flex-start" }}>
+          <VStack align="stretch" gap={6} flex="1" minW={0} w="full">
             <SectionTitle
               eyebrow="Seguridad"
               title="Cada pago, comprobado en la cadena."
-              body="El contrato rechaza nonces repetidos y el backend no confirma un pedido hasta validar la transacción on-chain."
+              body="El contrato registra cada pago con un evento PaymentReceived que identifica el pedido. El backend no lo da por pagado hasta comprobar ese evento en la blockchain."
             />
             <Box
               as="pre"
